@@ -122,7 +122,7 @@ pub fn QRCode::build_fixed(
   }
   // 2) 编码到位流缓冲（data 前 data_codewords 字节为数据码字）
   let compact = @data_encoding.encode(input, ecl_idx, mode_idx, version_idx)
-  // 3) 分块纠错 + 交织：输出 5430 缓冲，前 max_bytes(version) 字节为交织码字
+  // 3) 分块纠错 + 交织：输出固定容量缓冲，前 max_bytes(version) 字节为交织码字
   let interleaved = @reedsolomon.structure(compact.data(), ecl_idx, version_idx)
   // 4) 放置 + 覆写真实 Format + 一次固定 mask，得到 packed 字节矩阵
   let packed = @matrix.create_fixed_qr(
