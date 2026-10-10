@@ -1,56 +1,26 @@
 # src/wasm.rs WASM 绑定
 
-> **状态**：现行　｜　日期：2026-09-14　｜　索引：[docs/README.md](../../README.md) §7
+> **状态**：禁止引用　｜　日期：2026-10-10　｜　索引：[docs/README.md](../../README.md) §3（合并存根）
+> 并入：[项目汇总文档](../../项目汇总文档.md) `§12 fast_qr 移植参考` · `§3.3 cmd 四个包的职责`
 
-将核心能力以最小接口暴露给 JavaScript：两个函数 + 一个配置类。仅在 `wasm32` 目标且启用 `wasm-bindgen` feature 时编译。
-
-## 结构
-
-```
-src/wasm.rs   # 全部绑定逻辑（236 行）
-wasm-pack.sh  # 发布级构建脚本
-pkg/          # 构建产物（fast_qr.js / fast_qr_bg.wasm）
-```
-
-## 关键导出
-
-| 导出 | 目的 |
-|------|------|
-| `qr(content: &str) -> Vec<u8>` | 矩阵的 0/1 扁平字节数组；失败返回空数组（wasm.rs:18） |
-| `qr_svg(content: &str, options: SvgOptions) -> String` | 直接产出 SVG 字符串（wasm.rs:202） |
-| `SvgOptions` | 链式配置：shape/margin/颜色/嵌入图片/ecl/version（wasm.rs:27） |
-| `Shape` / `ECL` / `Version` | 枚举经 `#[wasm_bindgen]` 转发给 JS |
-
-内部辅助 `bool_to_u8`（wasm.rs:7）把 QRCode 矩阵压成 0/1 字节，丢弃类型信息。
-
-## 依赖
-
-**本模块依赖**:
-- 核心 `QRCode::new`
-- `convert`（svg feature）—— SvgOptions 的字段直接复用 convert 类型
-
-**依赖本模块的**:
-- npm 包 `fast_qr` 的全部消费者
-
-## 规范
-
-### 构建链（wasm-pack.sh）
-
-```bash
-cargo +nightly build --release \
-  --target wasm32-unknown-unknown \
-  -Z build-std=std,panic_abort \
-  -Z build-std-features=panic_immediate_abort \
-  --features svg,wasm-bindgen
-# 再经 wasm-bindgen CLI --web 生成胶水，wasm-opt -Oz 二次瘦身
-```
-
-体积优化三板斧：`panic_immediate_abort`（panic 字符串归零）+ `opt-level='s'` + `wasm-opt -Oz`。
-
-### 错误处理
-
-JS 侧无异常：`qr()` 失败返回空数组。这是刻意的简化（WASM 边界不做 Result 提升到异常）。
-
-### 配置校验
-
-颜色解析（`color_to_code`，wasm.rs:48）容错：非法输入静默忽略（保持默认），`#RRGGBB` 自动补 alpha=255。
+> ⚠️ **本文件已被合并，不得作为口径引用。**
+>
+> 2026-10-10，仓库按 ISSUE #87「汇总所有文档，将相关文档合并为一个文档，对照代码进行更新」的要求，
+> 把 `docs/` 下 67 篇分散文档**全部合并**为单一正文 [项目汇总文档](../../项目汇总文档.md)，
+> 并**逐条对照 `lib/`、`cmd/`、`scripts/`、`moon.mod` 的实际代码复核更新**。
+>
+> **本文原有正文（56 行）已全文移交 Git 提交历史**，不再在 `docs/` 中重复出现：
+>
+> ```bash
+> git log --oneline -- docs/移植参考/模块/wasm-绑定.md        # 找到本文件被改写为存根前的那次提交
+> git show <该提交>:docs/移植参考/模块/wasm-绑定.md           # 读回原文
+> ```
+>
+> **为什么不留副本**：本仓库此前有 56 行的同主题连续修订版本（如 S9 系列 18 篇），
+> 读者无法判断哪份是现行口径——**多份副本正是漂移的来源**。合并后全库只有一份口径，
+> 旧数字作为史料留在 Git 历史里，随时可查、不可被误引。
+>
+> **本文件的存在意义**：保留原路径与原文件名，使既有外部引用（Issue/PR/提交信息/older docs）
+> 指向一个**明确说「别引用我，去读汇总」**的落点，而不是 404。
+>
+> 复跑汇总部：`bash scripts/gates.sh`（门禁会校验本存根的状态头与索引一致性）。
