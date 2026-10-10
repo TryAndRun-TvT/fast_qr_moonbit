@@ -1,56 +1,26 @@
 # src/convert/ 输出转换
 
-> **状态**：现行　｜　日期：2026-09-14　｜　索引：[docs/README.md](../../README.md) §7
+> **状态**：禁止引用　｜　日期：2026-10-10　｜　索引：[docs/README.md](../../README.md) §3（合并存根）
+> 并入：[项目汇总文档](../../项目汇总文档.md) `§12 fast_qr 移植参考` · `§4.6 输出层`
 
-将 QRCode 矩阵渲染为 SVG 字符串或 PNG 位图。全部位于 feature flags 之后：`svg` 独立开关，`image` 隐含 `svg` 并引入 resvg。
-
-## 结构
-
-```
-convert/
-├── mod.rs     # Shape 枚举、Color、ConvertError、rgba2hex、公共类型
-├── svg.rs     # SvgBuilder（SVG 字符串/文件）
-└── image.rs   # ImageBuilder（PNG 字节/文件/Pixmap）
-```
-
-## 关键文件
-
-| 文件 | 目的 |
-|------|------|
-| `mod.rs` | `Shape` 枚举（WASM 与非 WASM 两套定义，非 WASM 版多出 `Command(fn)` 自定义形状）；`rgba2hex`；`ImageBackgroundShape` |
-| `svg.rs` | `SvgBuilder`：margin/shape/module_color/background_color/image 等配置；`to_str(qr)`（svg.rs:308）与 `to_file(qr, path)`（svg.rs:332）；`SvgError`（IO 或 unwrap 失败） |
-| `image.rs` | `ImageBuilder`：`fit_width`/`fit_height` 缩放；`to_pixmap`（image.rs:156，返回 resvg Pixmap）、`to_file`、`to_bytes`；`ImageError` |
-
-## 依赖
-
-**本模块依赖**:
-- 核心管线的 `Module` 与 `QRCode`（只读矩阵）
-- `resvg`（仅 image feature）
-
-**依赖本模块的**:
-- `src/wasm.rs`（svg feature 下暴露 qr_svg 与 SvgOptions）
-
-## 规范
-
-### 代码模式
-
-**Builder 模式**：所有配置方法返回 `&mut Self`（Rust 侧）或消耗 self 的链式调用（WASM 侧 SvgOptions），最终一次性调用 `to_*`。
-
-**形状即函数**：每种 Shape 最终归约为生成 SVG path 命令的函数（如 Square 为 `M{x},{y}h1v1h-1`），`Shape::Command` 允许用户提供 `fn(usize, usize, Module) -> String` 完全自定义。
-
-**透明度处理**：background_color 支持 RGBA（`[255,255,255,0]` 即透明），PNG 输出保留 alpha 通道。
-
-### 错误处理
-
-`ConvertError` 统一枚举（mod.rs:240），SvgError/ImageError 各自覆盖 IO 与渲染失败场景。
-
-### 测试
-
-`src/tests/svg.rs` 对各形状做快照断言。
-
-## 添加新形状
-
-1. `mod.rs` 两处 Shape 枚举各加变体（WASM 版无 Command）
-2. `svg.rs` 增加对应 path 生成分支
-3. `wasm.rs` 导出（若需 JS 侧可见）
-4. `tests/svg.rs` 加快照
+> ⚠️ **本文件已被合并，不得作为口径引用。**
+>
+> 2026-10-10，仓库按 ISSUE #87「汇总所有文档，将相关文档合并为一个文档，对照代码进行更新」的要求，
+> 把 `docs/` 下 67 篇分散文档**全部合并**为单一正文 [项目汇总文档](../../项目汇总文档.md)，
+> 并**逐条对照 `lib/`、`cmd/`、`scripts/`、`moon.mod` 的实际代码复核更新**。
+>
+> **本文原有正文（56 行）已全文移交 Git 提交历史**，不再在 `docs/` 中重复出现：
+>
+> ```bash
+> git log --oneline -- docs/移植参考/模块/convert-输出转换.md        # 找到本文件被改写为存根前的那次提交
+> git show <该提交>:docs/移植参考/模块/convert-输出转换.md           # 读回原文
+> ```
+>
+> **为什么不留副本**：本仓库此前有 56 行的同主题连续修订版本（如 S9 系列 18 篇），
+> 读者无法判断哪份是现行口径——**多份副本正是漂移的来源**。合并后全库只有一份口径，
+> 旧数字作为史料留在 Git 历史里，随时可查、不可被误引。
+>
+> **本文件的存在意义**：保留原路径与原文件名，使既有外部引用（Issue/PR/提交信息/older docs）
+> 指向一个**明确说「别引用我，去读汇总」**的落点，而不是 404。
+>
+> 复跑汇总部：`bash scripts/gates.sh`（门禁会校验本存根的状态头与索引一致性）。

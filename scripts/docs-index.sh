@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# docs-index.sh —— 索引 §8 全量清单的**生成/校验**工具（S12 §14 E3）
+# docs-index.sh —— 索引 §3 全量清单的**生成/校验**工具
 #
-# 背景：`docs/README.md` §8 的「文档 | 状态 | 行数」表是**手工维护**的，
+# 背景：`docs/README.md` §3 的「文档 | 状态 | 行数」表曾是**手工维护**的，
 #   实测在两次修订内反复漂移（本轮实测 S12 602→607、篇数 58→59）。
 #   凡「手工抄数字」必漂移——按 S12 §6.2 D4「数字单点化」纪律，该表应改为**生成物**。
 #
@@ -11,8 +11,8 @@
 #   3. `行数`：`wc -l` 实跑
 #
 # 用法:
-#   bash scripts/docs-index.sh --verify   # 校验索引 §8 与实跑一致，不一致则红（进 gates）
-#   bash scripts/docs-index.sh --write    # 用生成物**就地替换**索引 §8 表格（人只做搬运）
+#   bash scripts/docs-index.sh --verify   # 校验索引 §3 清单与实跑一致，不一致则红（进 gates）
+#   bash scripts/docs-index.sh --write    # 用生成物**就地替换**索引 §3 表格（人只做搬运）
 #   bash scripts/docs-index.sh --print    # 只打印生成物（供 diff 检视）
 #
 # 退出码: 0 = 一致 / 已写入；1 = --verify 发现漂移；2 = 用法错误
@@ -41,7 +41,7 @@ for f in files:
     status = ""
     for line in open(f, encoding="utf-8"):
         if line.startswith("> **状态**："):
-            m = re.match(r"^> \*\*状态\*\*：\s*(现行|历史|已失效)", line)
+            m = re.match(r"^> \*\*状态\*\*：\s*(现行|历史|已失效|禁止引用)", line)
             status = m.group(1) if m else "非法"
             break
     n = sum(1 for _ in open(f, encoding="utf-8"))
@@ -86,10 +86,10 @@ case "$mode" in
     norm() { grep -E '^\| |docs-index-count: ' <<<"$1" || true; }
     if [[ "$(norm "$cur")" == "$(norm "$new")" ]]; then
       cnt="$(grep -oE 'docs-index-count: [0-9]+' <<<"$new" | grep -oE '[0-9]+')"
-      echo "  ✅ 索引 §8 与实跑一致（$cnt 篇）"
+      echo "  ✅ 索引 §3 清单与实跑一致（$cnt 篇）"
       exit 0
     fi
-    echo "  ❌ 索引 §8 与实跑漂移。差异（< 索引现状 / > 应为）："
+    echo "  ❌ 索引 §3 清单与实跑漂移。差异（< 索引现状 / > 应为）："
     diff <(norm "$cur") <(norm "$new") | sed 's/^/     /' || true
     echo "     处置：bash scripts/docs-index.sh --write  然后 git diff 检视"
     exit 1 ;;

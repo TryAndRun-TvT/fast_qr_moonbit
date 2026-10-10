@@ -6,9 +6,11 @@
 #   说明「靠人巡检」不可持续；SDD 的答案是 `implement → converge` 机制化。
 #
 # 四项断言（相互独立，任一红即整链红）：
-#   ① 状态字段：docs/**/*.md 每篇头部须含 `> **状态**：`，值域 `现行|历史|已失效`；
+#   ① 状态字段：docs/**/*.md 每篇头部须含 `> **状态**：`，值域 `现行|历史|已失效|禁止引用`；
 #      `历史` 须带 `并入：`（写明结论去哪了）；`现行`/`历史` 不得声明已失效前提为现行口径。
-#   ② 计数漂移：仓库内声明为「登记处」的文档值，与**实跑**结果比对，不一致即红。
+#      `禁止引用` 是 2026-10-10 合并后新增值：存根篇（正文已移交 Git 历史），仅供既有引用落点，
+#      **不得**被当作口径引用（见 docs/项目汇总文档.md 头部与 docs/README.md §2）。
+#   ② 计数漂移：登记处（= 唯一汇总文档）里的 `<!-- test-count: N -->`，与**实跑**结果比对，不一致即红。
 #      非登记处篇章的数字**不设为门禁**（避免噪音——历史篇里的旧数字是史料，不是漂移）。
 #   ②b 版本漂移：README（公开落地页）**不得写死当前版本号**（S12 §3.3 P3 / S11 §9.2）——
 #      必须写「已发布（首个版本）」+ 指向版本页；`moon.mod` 的 version 是唯一真值源。
@@ -22,6 +24,10 @@
 #   ③c 无子目录 README：`docs/**` 不得出现第二个名为 `README.md` 的文件（AGENTS.md §四 准入 4
 #      「不新建索引的索引」）。现状 `docs/移植参考/` 的域首页是 `fast-qr-索引.md`，保持不动即可。
 #   ④ 文档规模：docs/**/*.md 单篇 ≤DOC_LIMIT 行（AGENTS.md §四 已定，此前只管 .mbt，此处补齐）。
+#      例外：**独立成行**的 `<!-- summary-allow-long -->` HTML 注释所在篇豁免——
+#      判据用**行首行尾锚定**的正则，避免正文里提到这个字符串就误判（负向验证会抓到）。
+#      2026-10-10「全部文档合并为一份」的指令本身就是「不要再切成 ≤800 行的碎片」，
+#      碎片化正是漂移的来源（详见 docs/项目汇总文档.md 头部）。
 #
 # 用法: bash scripts/docs-consistency.sh
 #   SKIP_SLOW=1  bash scripts/docs-consistency.sh   # 跳过 ②（不跑 moon test）
@@ -34,7 +40,9 @@ cd "$ROOT"
 export PATH="$HOME/.moon/bin:$PATH"
 DOC_LIMIT="${DOC_LIMIT:-800}"
 
-REGISTRY="docs/02-证据/S10b-测试覆盖率报告.md"   # ② 测试计数的登记处（S12 §6.2 D4-1）
+# ② 测试计数的登记处。2026-10-10 起，登记处随正文进入唯一汇总文档
+#（原 docs/02-证据/S10b-测试覆盖率报告.md 已改写为存根，不再承载数字）。
+REGISTRY="docs/项目汇总文档.md"
 INDEX="docs/README.md"
 
 echo "=== 文档一致性门禁（S12 D4）==="
@@ -58,8 +66,8 @@ for f in "${FILES[@]}"; do
   fi
   val="$(sed -E 's/^> \*\*状态\*\*：([^　|]*).*/\1/' <<<"$line")"
   case "$val" in
-    现行|历史|已失效) ;;
-    *) printf '  ❌ %s：状态值 `%s` 不在值域 `现行|历史|已失效`\n' "$f" "$val"; status_fail=1; continue ;;
+    现行|历史|已失效|禁止引用) ;;
+    *) printf '  ❌ %s：状态值 `%s` 不在值域 `现行|历史|已失效|禁止引用`\n' "$f" "$val"; status_fail=1; continue ;;
   esac
   if [[ "$val" == "历史" ]] && ! grep -q '并入：' <<<"$line"; then
     printf '  ❌ %s：状态为「历史」但缺少 `并入：`（结论去哪了）\n' "$f"
@@ -140,8 +148,10 @@ files = [f for f in files if f]
 text = open(index, encoding="utf-8").read()
 lines = text.split("\n")
 # 摘要区 = 第一个 H2(§7) 之前 + §8 之后（§8 是「按文件名检索」清单，不作摘要）
-b7 = next((i for i,l in enumerate(lines,1) if l.startswith("## 7.")), 10**9)
-b8 = next((i for i,l in enumerate(lines,1) if l.startswith("## 8.")), 10**9)
+# 摘要区 = 第一个 H2 之前的末尾（即 §0–§2 之类的读者路径/指引区）。
+# 2026-10-10 合并后，索引不再有 §7/§8；「全部篇目」清单在 §3（生成物），
+# 与旧 §8 同性质——「塞进一张表」不算可发现性，故同样不作摘要区。
+b7 = next((i for i,l in enumerate(lines,1) if l.startswith("## 3.")), 10**9)
 
 def targets(line):
     for l in re.findall(r'\]\(([^)]+)\)', line):
@@ -181,7 +191,7 @@ for f in files:
         except OSError:
             pass
         if "§" not in status_line:
-            fails.append(("L2", f, "只在 §7/§8 清单中出现，未在 §0–§6 摘要区按名链接（且状态头无 `索引：… §N`）"))
+            fails.append(("L2", f, "只在 §3 清单中出现，未在 §0–§2 摘要区按名链接（且状态头无 `索引：… §N`）"))
 for kind, f, why in fails:
     print("  ❌ %s [%s]：%s" % (f, kind, why))
 print("  COUNT=%d" % len(fails))
@@ -281,6 +291,10 @@ for f in "${FILES[@]}"; do
     size_fail=1; continue
   fi
   n="$(wc -l <"$f")"
+  if grep -qE '^[[:space:]]*<!--[[:space:]]*summary-allow-long[[:space:]]*-->[[:space:]]*$' "$f"; then
+    printf '  · %-58s %5d 行（显式豁免：summary-allow-long）\n' "$f" "$n"
+    continue
+  fi
   if (( n > DOC_LIMIT )); then
     printf '  ❌ %-58s %5d 行（超限 %d）\n' "$f" "$n" "$((n - DOC_LIMIT))"
     size_fail=1
