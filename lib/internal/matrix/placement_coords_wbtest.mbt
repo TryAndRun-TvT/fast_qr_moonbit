@@ -20,8 +20,6 @@
 /// 段表：(模式, 列 x, 行列表)。
 /// 模式 `"P"` 每行访问 (row, x) 与 (row, x-1) 两格；模式 `"S"` 只访问 (row, x)。
 /// 行列表由参考侧实算导出后人工重排；顺序即访问序（不可排序，否则语义丢失）。
-
-///|
 let place_segments : ReadOnlyArray[(String, Int, ReadOnlyArray[Int])] = [
   ("P", 24, [24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9]),
   ("P", 22, [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]),
@@ -62,8 +60,6 @@ let place_segments : ReadOnlyArray[(String, Int, ReadOnlyArray[Int])] = [
 
 ///|
 /// V02 的码字位流（与参考 `placement()` 夹具一致）：`byte[i] = (i*11) & 0xFF`，44 字节。
-
-///|
 let place_structure_hex : String = "000b16212c37424d58636e79848f9aa5b0bbc6d1dce7f2fd08131e29343f4a55606b76818c97a2adb8c3ced9e4"
 
 ///|
@@ -94,8 +90,6 @@ fn place_hex_digit(c : Char) -> Int {
 
 ///|
 /// 把段表展开为 (row,col) 访问序。
-
-///|
 fn place_coord_seq() -> Array[(Int, Int)] {
   let seq : Array[(Int, Int)] = []
   for seg in place_segments {
@@ -114,8 +108,6 @@ fn place_coord_seq() -> Array[(Int, Int)] {
 /// T2-c：逐格断言矩阵 Data 格的明暗与「段表展开位流」一致。
 /// 期望位 = 段表序 idx → structure[idx/8] 的第 (7-idx%8) 位（大端）；
 /// 实际位 = 矩阵 (row,col) 格的明暗位——两端口径不同，故非自证。
-
-///|
 test "t2c_placement_coordinates_v02" {
   let ver = 1 // V02
   let size = ver * 4 + 21 // 25

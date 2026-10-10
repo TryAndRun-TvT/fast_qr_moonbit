@@ -147,8 +147,6 @@ test "create_auto_qr: 返回最低分掩码且矩阵自洽" {
 /// 说明：`test_line_run` 与实现同一算法（属铁律 3 的 `actual == actual` 型护栏），
 /// 因此本用例的价值**不在正确性**，而在**把结算阈值暴露到可定位粒度**——
 /// 真值（5/5/3/3）虽为参考实算，但这里主要锁「阈值不可漂移」。
-
-///|
 test "t2b2_n1_line_boundary_settlement" {
   // 线 1/2：7 连暗 Data → 结算一次（7-2=5）。① 行末结算路径。
   let l1 : FixedArray[Int] = FixedArray::make(7, pack(1, module_type_data))
@@ -229,8 +227,6 @@ test "t2b2_n1_line_boundary_settlement" {
 /// T2-b3：N1「恰好 5 连后立刻变色」的**独立构造**（M20 的直接靶点）。
 /// 线 = 5 连暗 Data + 1 亮 Data：变色发生在第 6 格，5 连须在此结算为 5-2=3。
 /// 若结算阈值被改成 6，此运行**不会**在变色处结算，行末 count=1 亦不计 → 结果 0（变红）。
-
-///|
 test "t2b3_n1_exact_five_then_color_change" {
   let l : FixedArray[Int] = [
     pack(1, module_type_data),
@@ -263,8 +259,6 @@ test "t2b3_n1_exact_five_then_color_change" {
 ///
 /// 说明：测试侧重放 8 轮 `apply_mask` + `score`，与实现同序（铁律 3 的护栏型），
 /// 价值在**把并列规则钉死**；正确性真值由 `t2c`/`t2e`/`t1c` 的黄金向量承担。
-
-///|
 test "t2d2_auto_mask_tie_break_lowest" {
   let structure : Array[Byte] = [
     80, 41, 2, 219, 180, 141, 102, 63, 24, 241, 202, 163, 124, 85, 46, 7, 224, 185,

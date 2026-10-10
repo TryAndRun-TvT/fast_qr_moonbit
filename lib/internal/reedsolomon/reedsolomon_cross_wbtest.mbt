@@ -24,8 +24,6 @@
 /// 逆交织规则（QR 规范 / 与实现 `structure` 互逆）：
 ///   - 数据区：逐列（i）跨块，块内第 i 字节；g1 块长 g1s、g2 块长 g2s；
 ///   - 纠错区：逐行（j）跨块，块 j 字节；块总数 = g1c + g2c。
-
-///|
 fn unrestructure(
   out : Array[Byte],
   ecl : Int,
@@ -86,8 +84,6 @@ fn unrestructure(
 ///   ① 逆交织数据区 == 原输入（锁交织方向/列序/首块起点）；
 ///   ② 每块纠错区 == `division(该块数据)`（锁纠错区值与位置）。
 /// 失败信息含组名 + 块号 + 字节下标（铁律 4）。
-
-///|
 test "t1e_division_structure_cross_consistency" {
   // 语料同 T1-d（LCG 确定性输入，hex 串由 gen-goldens.sh --emit-rs 产出）。
   let cases : Array[(String, Array[Byte], Int, Int)] = [

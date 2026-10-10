@@ -9,11 +9,7 @@
 /// 实现：LOG/ANTILOG 表由提取脚本从参考源码生成（禁止手抄）。
 
 ///|
-
-///|
 /// LOG[e] = α^e 的域值（e 为 α 指数，0..255）。
-
-///|
 let log_table : ReadOnlyArray[Byte] = [
   (1).to_byte(),
   (2).to_byte(),
@@ -275,8 +271,6 @@ let log_table : ReadOnlyArray[Byte] = [
 
 ///|
 /// ANTILOG[x] = x 的 α 对数指数（x 为域值，0..255）。
-
-///|
 let antilog_table : ReadOnlyArray[Byte] = [
   (175).to_byte(),
   (0).to_byte(),
@@ -541,8 +535,6 @@ let antilog_table : ReadOnlyArray[Byte] = [
 /// data 数据右对齐放入 255 字节工作区，对每个非零首项查 ANTILOG 得指数 alpha，
 /// 逐生成项 LOG[(by[j]+alpha) % 255] 异或。返回尾部 by.length()-1 个余数字节。
 /// 前置：data.length() + by.length() <= 256。
-
-///|
 pub fn division(data : Array[Byte], by : ReadOnlyArray[Byte]) -> Array[Byte] {
   let buf = Array::make(255, b'\x00')
   let start = 256 - data.length() - by.length()
@@ -589,10 +581,15 @@ fn slice(data : Array[Byte], from : Int, to : Int) -> Array[Byte] {
 }
 
 ///|
-/// 分块纠错 + 交织。data 为数据码字（长度应等于 data_codewords(version,ecl)）。
-/// 返回 5430 字节交织缓冲：前段为交织后数据码字，之后为逐字节跨块的纠错码字。
+/// 交织输出缓冲的固定容量（字节）。
+/// 取自参考 fast_qr v0.14.0 `polynomials.rs::structure` 的固定 `Vec<u8>` 容量，
+/// 为**全版本通用的上界**：只有前 `max_bytes(version)` 字节承载有效码字，
+/// 其余保持 0 且放置阶段不会读到。数值不可由本库其它常量推导，故原样保留并与参考对齐。
+const INTERLEAVE_CAPACITY : Int = 5430
 
 ///|
+/// 分块纠错 + 交织。data 为数据码字（长度应等于 data_codewords(version,ecl)）。
+/// 返回 `INTERLEAVE_CAPACITY` 字节缓冲：前段为交织后数据码字，之后为逐字节跨块的纠错码字。
 pub fn structure(
   data : Array[Byte],
   ecl_idx : Int,
@@ -601,7 +598,7 @@ pub fn structure(
   let gen = @constants.get_polynomial(version_idx, ecl_idx)
   let (g1c, g1s, g2c, g2s) = @constants.ecc_to_groups(ecl_idx, version_idx)
   let groups_total = g1c + g2c
-  let out = Array::make(5430, b'\x00')
+  let out = Array::make(INTERLEAVE_CAPACITY, b'\x00')
   let start_err = @constants.data_codewords(ecl_idx, version_idx)
   // g1 块纠错（逐块跨字节写入纠错区）
   let mut gi = 0

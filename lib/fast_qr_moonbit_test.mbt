@@ -35,7 +35,7 @@ test "public_module_value" {
 ///|
 test "public_module_type" {
   assert_eq(@lib.Module::new(false, FinderPattern).module_type().to_int(), 1)
-  // DarkModule 走通用构造（S11 v4 删除了零语义增益的 Module::dark 便捷糖）
+  // DarkModule 走通用构造
   assert_eq(@lib.Module::new(true, DarkModule).module_type().to_int(), 6)
 }
 
@@ -46,7 +46,7 @@ test "public_qrcode_default" {
   // 默认矩阵全为亮色数据模块
   assert_eq(qr.get(0, 0).value(), false)
   assert_eq(qr.data().length(), @lib.QR_MAX_MODULES)
-  // 最大边长与固定容量的一致性：177*177 == QR_MAX_MODULES（单一事实源口径，S11 v4）
+  // 最大边长与固定容量的一致性：177*177 == QR_MAX_MODULES（单一事实源口径）
   assert_eq(@lib.Version::V40.width(), 177)
   assert_eq(
     @lib.Version::V40.width() * @lib.Version::V40.width(),
@@ -63,8 +63,6 @@ test "public_qrcode_meta_defaults" {
   assert_eq(mask, None)
   assert_eq(mode, None)
 }
-
-///|
 
 ///|
 /// ASCII 串 → Byte 数组（测试辅助）。
@@ -428,7 +426,7 @@ test "public_builder_explicit_mode_uses_mode_encoder" {
 ///|
 /// `QRCode::empty(version)`（S11 §3.1/§10.6 P1-3）：公开的「空矩阵」构造——
 /// 边长由版本推导、矩阵全亮、仅 version 元数据置位，作为宿主自建矩阵的干净起点。
-/// S11 v4：删除 `for_version` 别名后本函数成为**唯一**空矩阵入口（本用例锁该契约）。
+/// 本函数是**唯一**空矩阵入口（本用例锁该契约）。
 test "public_qrcode_empty" {
   let qr = @lib.QRCode::empty(@lib.Version::V01)
   assert_eq(qr.size(), 21)
