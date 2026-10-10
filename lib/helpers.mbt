@@ -2,7 +2,7 @@
 /// helpers.mbt —— 终端输出工具（Unicode 半块字符画）
 /// 对应参考：fast_qr v0.14.0 `src/helpers.rs`（roadmap 批次 B11 / S7 输出层）。
 /// 职责：把 `QRCode` 渲染为「含边距的终端字符画」字符串（两行模块合一为一行字符），
-///       并就近承载 `QRCode::to_str()` / `QRCode::print()` 便捷方法（本文件，S11 v4 合并）。
+///       并承载 `QRCode::to_str()` / `QRCode::print()` 便捷方法。
 /// 语义对齐（逐字符核对参考 helpers.rs `print_line`/`print_matrix_with_margin`）：
 ///   - 四态映射：(真,真)→' '、 (真,假)→'▄'、 (假,真)→'▀'、 (假,假)→'█'（真 = Module DARK）。
 ///   - 上下各补一条两模块高边距，左右各补一模块边距；末奇数行单独与全亮空行合并。
@@ -98,9 +98,8 @@ pub fn print_matrix_with_margin(qr : QRCode) -> String {
 }
 
 ///|
-/// `QRCode` 渲染便捷方法（原 `qr_output.mbt`，S11 v4 合并）：渲染终端 Unicode 半块
-/// 字符画（含边距）整串字符串。纯确定性、无 IO 副作用。
-/// 与渲染引擎同文件后，`to_str` ↔ `print_matrix_with_margin` 的委托关系一目了然。
+/// 渲染终端 Unicode 半块字符画（含边距）整串字符串。纯确定性、无 IO 副作用。
+/// 与 `print_matrix_with_margin` 同文件，委托关系一目了然。
 pub fn QRCode::to_str(self : QRCode) -> String {
   print_matrix_with_margin(self)
 }
