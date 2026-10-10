@@ -16,8 +16,6 @@
 ///|
 /// 参考夹具 `XIAOJIBA_MOD`（29×29）packed hex，按行 29 字节 × 29 行。
 /// 由 `bash scripts/gen-goldens.sh --emit-score` 产出；禁止手改。
-
-///|
 let score_fixture_hex : ReadOnlyArray[String] = [
   "030303030303030e080100010001010101010001010e03030303030303", "030202020202030e080101000101010001000101000e03020202020203",
   "030203030302030e090101000100010101000001000e03020303030203", "030203030302030e090101010001000000010000010e03020303030203",
@@ -38,8 +36,6 @@ let score_fixture_hex : ReadOnlyArray[String] = [
 
 ///|
 /// 逐行/逐列 N1 运行分期望（参考侧 test_score_line 实算）。
-
-///|
 let score_expect_row : ReadOnlyArray[Int] = [
   3, 0, 0, 0, 0, 0, 0, 6, 0, 0, 6, 0, 5, 0, 0, 4, 6, 0, 0, 9, 0, 0, 3, 0, 0, 0, 0,
   0, 3,
@@ -53,8 +49,6 @@ let score_expect_col : ReadOnlyArray[Int] = [
 
 ///|
 /// 由 packed hex 重建 29×29 矩阵（行主序，每格 1 字节）。
-
-///|
 fn score_fixture() -> FixedArray[Int] {
   let out : Array[Int] = []
   for line in score_fixture_hex {
@@ -84,8 +78,6 @@ fn score_hex_digit(c : Char) -> Int {
 /// N1 行运行分（复刻实现 `line_scan_buf` 的 N1 部分，逐行切片）。
 /// 注意：本函数与实现**同一算法**，故它不是正确性证据；它的作用是
 /// 把「逐行分解」暴露到可定位粒度（缺口 G5 的诉求），真值由 score_expect_row 锁定。
-
-///|
 fn score_row_run(m : FixedArray[Int], size : Int, row : Int) -> Int {
   let mut run = 0
   let mut count = 1
@@ -120,8 +112,6 @@ fn score_row_run(m : FixedArray[Int], size : Int, row : Int) -> Int {
 
 ///|
 /// T2-a：**逐行** N1 运行分数组全等（29 行，失败信息含行号与行内首个差异下标）。
-
-///|
 test "t2a_score_line_by_line" {
   let m = score_fixture()
   let size = 29
@@ -155,8 +145,6 @@ test "t2a_score_line_by_line" {
 ///|
 /// T2-a：**逐列** N1 运行分数组全等（29 列，失败信息含列号）。
 /// 列读取须与实现同口径：取列后按连续序列扫描。
-
-///|
 test "t2a_score_col_by_col" {
   let m = score_fixture()
   let size = 29
@@ -197,8 +185,6 @@ test "t2a_score_col_by_col" {
 /// 分量来自参考侧 `test_matrix_score_squares` / `test_matrix_pattern_and_line` /
 /// `test_matrix_dark_modules` 的实算（同一夹具）。
 /// 注意：本项目 `score_pattern` 的分行/分列口径与参考 `line()` 完全一致（quiet zone 双侧命中各计）。
-
-///|
 test "t2b_score_matrix_components" {
   let m = score_fixture()
   let size = 29

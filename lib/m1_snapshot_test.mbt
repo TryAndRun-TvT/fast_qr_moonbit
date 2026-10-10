@@ -184,8 +184,6 @@ let cases : Array[(@lib.Version, @lib.ECL, @lib.Mask, String)] = [
 /// ===== S5 自动择优快照（黑盒追加）=====
 /// 基准：fast_qr v0.14.0 `snapshot_gen_auto` 固定 mode/ecl/version、mask=None（自动择优）的最优掩码+矩阵。
 ///
-
-///|
 fn input_hello() -> Array[Byte] {
   let r : Array[Byte] = []
   for ch in "Hello World!" {

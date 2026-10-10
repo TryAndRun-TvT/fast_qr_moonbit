@@ -16,8 +16,6 @@
 /// 绘制 finder 定位图案 + 三分隔区（B9a 核心）。
 /// 对应参考 default.rs `create_matrix` 内 create_matrix_pattern + create_matrix_empty。
 /// 结果以原始字节矩阵就地写入 m（调用方先建全 Data 亮矩阵）。
-
-///|
 /// 单个 finder 7×7 三框图案：左上角在 (oy,ox)（行 oy、列 ox）。
 /// 参考 default.rs `create_matrix_pattern`。三框：外层 7 暗框、次层 5 亮框、内核 3×3 暗块。
 fn draw_finder(m : FixedArray[Int], size : Int, oy : Int, ox : Int) -> Unit {

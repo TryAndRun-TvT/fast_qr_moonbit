@@ -8,12 +8,8 @@
 /// 依赖规则：叶节点（无依赖）；ecl/version/mask 以 Int 序号入参。
 
 ///|
-
-///|
 /// ecc_to_groups_table[ecl][version] = (g1_count, g1_size, g2_count, g2_size)。
 /// 源码以 u32 位打包，此处解码为四元组直接存储。
-
-///|
 let ecc_to_groups_table : ReadOnlyArray[ReadOnlyArray[(Int, Int, Int, Int)]] = [
   [ // ecl 0 = L
     (1, 19, 0, 0), // V01
@@ -188,8 +184,6 @@ let ecc_to_groups_table : ReadOnlyArray[ReadOnlyArray[(Int, Int, Int, Int)]] = [
 ///|
 /// 31 条生成多项式：generator_polys[i]（i = 度 = 纠错码字数/块）。
 /// 每条首元素 0，按 α 指数存储。
-
-///|
 let generator_polys : ReadOnlyArray[ReadOnlyArray[Byte]] = [
   [ // 度 0，长 1
     (0).to_byte(),
@@ -754,8 +748,6 @@ let generator_polys : ReadOnlyArray[ReadOnlyArray[Byte]] = [
 ///|
 /// get_polynomial 选择索引：generator_index[ecl][version] = 生成多项式序号（度）。
 /// 由 (max_bytes - data_codewords) / 分组总数 求得，与源码 get_polynomial 分组一致。
-
-///|
 let generator_index : ReadOnlyArray[ReadOnlyArray[Int]] = [
   [ // ecl 0 = L
     7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28,
@@ -777,8 +769,6 @@ let generator_index : ReadOnlyArray[ReadOnlyArray[Int]] = [
 
 ///|
 /// format_information[ecl][mask]：15 位格式信息字。S5 用。
-
-///|
 let format_information_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
   [ // ecl 0 = L
     30660, 29427, 32170, 30877, 26159, 25368, 27713, 26998,
@@ -797,8 +787,6 @@ let format_information_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
 ///|
 /// 分组信息：ecc_to_groups(ecl_idx, version_idx) -> (g1_count, g1_size, g2_count, g2_size)。
 /// reedsolomon.structure 依赖。
-
-///|
 pub fn ecc_to_groups(ecl_idx : Int, version_idx : Int) -> (Int, Int, Int, Int) {
   ecc_to_groups_table[if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }][if version_idx <
     0 ||
@@ -813,8 +801,6 @@ pub fn ecc_to_groups(ecl_idx : Int, version_idx : Int) -> (Int, Int, Int, Int) {
 /// 生成多项式：get_polynomial(version_idx, ecl_idx) -> 生成多项式（只读视图）。
 /// 入参顺序 (version, ecl) 对齐源码。供 reedsolomon.division/structure 用。
 /// 表本身为 ReadOnlyArray，返回其元素即零拷贝只读视图（调用方只读）。
-
-///|
 pub fn get_polynomial(version_idx : Int, ecl_idx : Int) -> ReadOnlyArray[Byte] {
   let v = if version_idx < 0 || version_idx > 39 { 39 } else { version_idx }
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
@@ -823,8 +809,6 @@ pub fn get_polynomial(version_idx : Int, ecl_idx : Int) -> ReadOnlyArray[Byte] {
 
 ///|
 /// 格式信息字：format_information(ecl_idx, mask_idx)。S5 用。
-
-///|
 pub fn format_information(ecl_idx : Int, mask_idx : Int) -> Int {
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
   let m = if mask_idx < 0 || mask_idx > 7 { 0 } else { mask_idx }

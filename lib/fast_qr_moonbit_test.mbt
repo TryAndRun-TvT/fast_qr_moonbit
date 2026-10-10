@@ -65,8 +65,6 @@ test "public_qrcode_meta_defaults" {
 }
 
 ///|
-
-///|
 /// ASCII 串 → Byte 数组（测试辅助）。
 fn bstr(s : String) -> Array[Byte] {
   let out : Array[Byte] = []

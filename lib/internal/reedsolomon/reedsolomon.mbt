@@ -9,11 +9,7 @@
 /// 实现：LOG/ANTILOG 表由提取脚本从参考源码生成（禁止手抄）。
 
 ///|
-
-///|
 /// LOG[e] = α^e 的域值（e 为 α 指数，0..255）。
-
-///|
 let log_table : ReadOnlyArray[Byte] = [
   (1).to_byte(),
   (2).to_byte(),
@@ -275,8 +271,6 @@ let log_table : ReadOnlyArray[Byte] = [
 
 ///|
 /// ANTILOG[x] = x 的 α 对数指数（x 为域值，0..255）。
-
-///|
 let antilog_table : ReadOnlyArray[Byte] = [
   (175).to_byte(),
   (0).to_byte(),
@@ -541,8 +535,6 @@ let antilog_table : ReadOnlyArray[Byte] = [
 /// data 数据右对齐放入 255 字节工作区，对每个非零首项查 ANTILOG 得指数 alpha，
 /// 逐生成项 LOG[(by[j]+alpha) % 255] 异或。返回尾部 by.length()-1 个余数字节。
 /// 前置：data.length() + by.length() <= 256。
-
-///|
 pub fn division(data : Array[Byte], by : ReadOnlyArray[Byte]) -> Array[Byte] {
   let buf = Array::make(255, b'\x00')
   let start = 256 - data.length() - by.length()
@@ -591,8 +583,6 @@ fn slice(data : Array[Byte], from : Int, to : Int) -> Array[Byte] {
 ///|
 /// 分块纠错 + 交织。data 为数据码字（长度应等于 data_codewords(version,ecl)）。
 /// 返回 5430 字节交织缓冲：前段为交织后数据码字，之后为逐字节跨块的纠错码字。
-
-///|
 pub fn structure(
   data : Array[Byte],
   ecl_idx : Int,

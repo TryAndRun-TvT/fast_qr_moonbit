@@ -18,8 +18,6 @@
 
 ///|
 /// GF(256) 指数域乘法：`α^a * α^b = α^(a+b)`（指数模 255）。
-
-///|
 fn poly_gf_mul_alpha(a : Int, b : Int) -> Int {
   (a + b) % 255
 }
@@ -27,8 +25,6 @@ fn poly_gf_mul_alpha(a : Int, b : Int) -> Int {
 ///|
 /// α^e 的域值：本原多项式 `0x11D` 的 LFSR 迭代。
 /// 指数域 ↔ 域值往返的独立实现（不读实现内 LOG/ANTILOG 表，避免循环论证）。
-
-///|
 fn poly_exp_value(e : Int) -> Int {
   let mut x = 1
   let mut i = 0
@@ -44,8 +40,6 @@ fn poly_exp_value(e : Int) -> Int {
 
 ///|
 /// 域值 → α 指数（独立线性扫描实现，不依赖实现的 LOG 表）。
-
-///|
 fn poly_log_value(v : Int) -> Int {
   let mut e = 0
   while e < 255 {
@@ -59,8 +53,6 @@ fn poly_log_value(v : Int) -> Int {
 
 ///|
 /// GF(256) 域值乘法（独立实现）。
-
-///|
 fn poly_mul_value(a : Int, b : Int) -> Int {
   if a == 0 || b == 0 {
     return 0
@@ -75,8 +67,6 @@ fn poly_mul_value(a : Int, b : Int) -> Int {
 /// 返回长度 d+1 的数组：下标 0 = 降幂首系数指数（恒 0，即 α^0 = 1），
 /// 下标 k = 降幂第 k 个系数的 α 指数。
 /// 推导：迭代乘 `(x - α^i)`；GF(256) 加法为**域值异或**，故经 `exp → value → xor → log` 往返。
-
-///|
 fn poly_ref_derive(degree : Int) -> Array[Int] {
   let g : Array[Int] = [1]
   let mut i = 0
@@ -115,8 +105,6 @@ fn poly_ref_derive(degree : Int) -> Array[Int] {
 /// T1-a ①：`get_polynomial` 4 例抽查（4 个 ECL + V01/V07/V40 边界），
 /// 比对 `(degree, head, mid, last)` 四元组（值级，非仅长度）。
 /// 期望值经本文 ② 的**独立推导**交叉确认（同一表两条来源）。
-
-///|
 test "t1a_polynomial_spotcheck_4cases" {
   let v01l = get_polynomial(0, 0)
   if v01l.length() != 8 {
@@ -240,8 +228,6 @@ test "t1a_polynomial_spotcheck_4cases" {
 /// （其余度虽在表中但无版本指向）；本用例覆盖**全部被引用度**，即实现的可达表空间。
 ///
 /// 失败信息含 `degree` + 系数下标（可定位，铁律 4）。
-
-///|
 test "t1a_polynomial_derived_referenced_degrees" {
   let degrees : Array[Int] = [7, 10, 13, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30]
   for degree in degrees {
@@ -300,12 +286,8 @@ test "t1a_polynomial_derived_referenced_degrees" {
 }
 
 ///|
-
-///|
 /// T1-a ③：独立推导 GF(256) 的**自证**（防「推导本身写错」）。
 /// 校验 `poly_exp_value` 与已知定点：α^0=1、α^1=2、α^8=29（0x11D 首次归约）、α^255=1（周期）。
-
-///|
 test "t1a_gf256_prime_poly_selfcheck" {
   if poly_exp_value(0) != 1 {
     fail("t1a-selfcheck: α^0 got=" + poly_exp_value(0).to_string() + " want=1")
