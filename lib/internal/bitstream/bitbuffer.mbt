@@ -25,14 +25,14 @@ pub struct CompactQR {
 ///|
 /// 空缓冲。
 pub fn CompactQR::new() -> CompactQR {
-  CompactQR::{ len: 0, data: Array::make(0, b'\x00'), }
+  { len: 0, data: Array::make(0, b'\x00'), }
 }
 
 ///|
 /// 从初始容量（比特数，向上取整到字节）构造缓冲。
 pub fn from_bits(capacity_bits : Int32) -> CompactQR {
   let nbytes = (capacity_bits + 7) / 8
-  CompactQR::{ len: 0, data: Array::make(nbytes, b'\x00'), }
+  { len: 0, data: Array::make(nbytes, b'\x00'), }
 }
 
 ///|

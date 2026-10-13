@@ -81,7 +81,7 @@ pub fn Module::module_type(self : Module) -> ModuleType {
 pub fn Module::new(value : Bool, t : ModuleType) -> Module {
   let v = if value { 1 } else { 0 }
   let b = (v | (t.to_int() << 1)) & 0xFF
-  Module::{ byte: b.to_byte(), }
+  { byte: b.to_byte(), }
 }
 
 ///|
@@ -95,13 +95,13 @@ pub fn Module::data(value : Bool) -> Module {
 pub fn Module::set(self : Module, value : Bool) -> Module {
   let b = self.byte.to_int()
   let nb = if value { b | 1 } else { b & 0xFE }
-  Module::{ byte: nb.to_byte(), }
+  { byte: nb.to_byte(), }
 }
 
 ///|
 /// 翻转明暗位（掩码核心操作：只对 Data 类模块调用）。
 pub fn Module::toggle(self : Module) -> Module {
-  Module::{ byte: (self.byte.to_int() ^ 1).to_byte(), }
+  { byte: (self.byte.to_int() ^ 1).to_byte(), }
 }
 
 ///|
