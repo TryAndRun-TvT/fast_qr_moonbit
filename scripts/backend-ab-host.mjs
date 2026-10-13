@@ -194,10 +194,15 @@ for (const r of out.rows) {
 console.log('');
 console.log('## 二、传参成本分账（`qr_generate(INPUT,sel)` − `qr_checksum(sel)`，同实例）');
 console.log('');
-console.log('| 点 | wasm(WASI) ms/次 | wasm-gc ms/次 | 说明 |');
+console.log('> ⚠️ **本条是噪声界，不是结论**：两项差值的绝对值在重复 run 间**会变号**（20 字节字符串');
+console.log('> 的宿主侧传递成本 ≪ 单次 build），故只能读作「传参成本 ≲ 单次调用的抖动幅度」。');
+console.log('> 列出它是为了说明「宿主传字符串」在两条路径上都不构成可测成本。');
+console.log('');
+console.log('| 点 | wasm(WASI) ms/次 | wasm-gc ms/次 | 判读 |');
 console.log('|----|-----------------:|--------------:|------|');
 for (const r of out.rows) {
-  console.log(`| ${r.p}H | ${r.wasiStr.toFixed(5)} | ${r.gcStr.toFixed(5)} | 每次调用把 20 字节字符串从宿主侧送进 wasm 的边际成本 |`);
+  const noise = Math.max(Math.abs(r.wasiStr), Math.abs(r.gcStr));
+  console.log(`| ${r.p}H | ${r.wasiStr.toFixed(5)} | ${r.gcStr.toFixed(5)} | 差值 ≤ ${noise.toFixed(5)} ms，远小于该点单次 build（${r.wasi.toFixed(4)} ms 量级） |`);
 }
 console.log('');
 console.log('## 三、实例化成本（`new WebAssembly.Instance`，与调用面分账）');
