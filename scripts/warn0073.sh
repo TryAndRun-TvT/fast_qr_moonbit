@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# warn0073.sh —— `unnecessary_annotation`(0073) 的**生产面零命中**门禁
+# warn0073.sh —— `unnecessary_annotation`(0073) 的**全仓零命中**门禁
 #
 # 背景（ISSUE #99）：
-#   0073 默认关闭，`--warn-list +a` 曾报 313 处。逐处分类后只有两类：
-#     · **生产源码**里的 `Type::{ ... }` 结构体字面量 —— 返回类型已由 `fn` 签名锚定，
-#       类型前缀是**纯冗余**，删掉零信息损失（本脚本守住「必须为零」）；
-#     · **测试文件**里的 `Type::Variant` —— 常作 `Some(ECL::Q)` 实参，
-#       删掉反而丢类型线索（显式更可读是本仓测试风格，**刻意保留**）。
+#   0073 默认关闭，`--warn-list +a` 曾报 313 处。逐处按**列号精确**分类后，
+#   只有两类真实冗余，且**判据同一条**——「目标类型是否已由上下文唯一确定」：
+#     · 生产源码里的 `Type::{ ... }` 结构体字面量：返回类型由 `fn` 签名锚定 ⇒ 冗余；
+#     · 任意位置的 `Type::Variant` 枚举变体：目标类型由 `let` 标注 / 形参 / 数组元素类型 /
+#       `assert_eq` 对侧唯一确定 ⇒ 同样冗余。
+#   两者删掉后**零信息损失**，故本仓口径为**全仓零命中**（生产面 + 测试面 + 文档测试面）。
+#
+# 为何不靠 `warnings = "+73"` 把 0073 变硬门禁（两条路都实测否决）：
+#   · `moon.pkg` 的 `warnings` 是**包级**，开了会把测试面一并变 `--deny-warn` 硬错误；
+#   · 逐 `test` 块 `#warnings("-73")` 只作用于所附**单个**声明，一个文件几十处太吵。
+#   运行期改写探针（本脚本）是唯一能「守住全仓、又不绑架包配置」的形态。
 #
 # 判据（三条，任一不满足即红）：
-#   ① 生产源码（`lib/**` 与 `cmd/**` 的 `.mbt`，**排除** `*_test.mbt` / `*_wbtest.mbt`）
-#      的 0073 命中数 == 0；
-#   ② 测试文件的 0073 命中数 == 全仓 0073 总数（即「零命中」不是因为探针失效）；
-#   ③ 负向自检：临时往一个生产文件注入 `Type::{` 冗余标注，必须**变红**，
-#      否则说明判据本身已失效（防「假绿」）。
+#   ① `moon check lib cmd/* README.mbt.md --warn-list +73` 的全仓 0073 命中数 == 0
+#      （含生产源码、测试文件、README 文档测试三个面）；
+#   ② **分类闭合**：total == 生产面 + 测试面 + 文档测试面（防探针口径漂移造成假绿）；
+#   ③ **负向自检**：临时注入 1 处冗余变体标注，必须**变红**（否则判据本身已失效）。
 #
 # 用法: bash scripts/warn0073.sh
-# 依据: docs/项目汇总文档.md §3.5（工具链升级适配清单）· §3.5.5（0073 分层判据）
+# 依据: docs/项目汇总文档.md §3.5（工具链升级适配清单）· §3.5.5（0073 分层判据与归零）
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -29,72 +34,68 @@ fi
 
 PROD_RE='^/workspace/(lib|cmd)/.*\.mbt$'
 TEST_RE='_test\.mbt$|_wbtest\.mbt$'
+DOC_RE='README\.mbt\.md$'
 
 # collect_0073 <pkg...> → stdout: 每个 0073 站点的绝对路径（逐行）
 collect_0073() {
   moon check "$@" --warn-list +73 2>&1 \
-    | grep -oE '/workspace/[A-Za-z0-9_./-]+\.mbt' || true
+    | grep -oE '/workspace/[A-Za-z0-9_./-]+\.mbt(.md)?' || true
 }
 
-count_zero_assert() {
-  local label="$1" total="$2" prod="$3"
-  echo "    $label：0073 命中 = $total（生产面 $prod）"
-}
+# 用「非空行数」计数：空输入必须为 0。
+count_nonempty() { printf '%s\n' "$1" | grep -c '[^[:space:]]' || true; }
 
 fail=0
+echo "=== 0073 全仓零命中门禁 ==="
 
-echo "=== 0073 生产面零命中门禁 ==="
-all_hits="$(collect_0073 lib cmd/main cmd/bench cmd/qr-min cmd/host-probe)"
-# 用「非空行数」计数：空输入必须为 0（grep -c . 在空输入上返回 0，但若把空串喂成一行会返回 1，故显式过滤）
-count_nonempty() { printf '%s\n' "$1" | grep -c '[^[:space:]]' || true; }
+all_hits="$(collect_0073 lib cmd/main cmd/bench cmd/qr-min cmd/host-probe README.mbt.md)"
 total="$(count_nonempty "$all_hits")"
+doc="$(count_nonempty "$(printf '%s\n' "$all_hits" | grep -E "$DOC_RE")")"
 prod="$(count_nonempty "$(printf '%s\n' "$all_hits" | grep -E "$PROD_RE" | grep -vE "$TEST_RE")")"
 test_only="$(count_nonempty "$(printf '%s\n' "$all_hits" | grep -E "$TEST_RE")")"
 
-count_zero_assert "全仓" "$total" "$prod"
+echo "    全仓 0073 命中 = $total（生产 $prod + 测试 $test_only + 文档测试 $doc）"
 
-# ① 生产源码零命中
-if [[ "$prod" -ne 0 ]]; then
-  echo "❌ 生产源码仍有 $prod 处 0073（应为 0）：" >&2
-  printf '%s\n' "$all_hits" | grep -E "$PROD_RE" | grep -vE "$TEST_RE" | sort | uniq -c | sed 's/^/       /' >&2
-  echo '   处置：删掉冗余的 Type:: 前缀（返回类型已由 fn 签名锚定），见 §3.5.5。' >&2
+# ① 全仓零命中
+if [[ "$total" -ne 0 ]]; then
+  echo "❌ 仍有 $total 处 0073（应为 0）：" >&2
+  printf '%s\n' "$all_hits" | sort | uniq -c | sed 's/^/       /' >&2
+  echo '   处置：删掉冗余的 Type:: 前缀（目标类型已由上下文唯一确定），见 §3.5.5。' >&2
+  echo '   反例护栏：方法限定（如 ECL::to_char(ECL::L) 的第一个 ECL::）**必须保留**。' >&2
   fail=1
 else
-  echo "    ✅ 生产源码（lib/** + cmd/**，排除测试）零命中"
+  echo "    ✅ 全仓零命中（生产源码 / 测试文件 / README 文档测试三面均为 0）"
 fi
 
-# ② 三类计数必须闭合：total == 生产面 + 测试面（防探针口径漂移造成的假绿/漏算）
-if [[ $((prod + test_only)) -ne "$total" ]]; then
-  echo "❌ 命中分类不闭合：total=$total ≠ 生产 $prod + 测试 $test_only（疑探针口径漂移）" >&2
+# ② 三类计数必须闭合：total == 生产 + 测试 + 文档（防探针口径漂移造成的假绿/漏算）
+if [[ $((prod + test_only + doc)) -ne "$total" ]]; then
+  echo "❌ 命中分类不闭合：total=$total ≠ 生产 $prod + 测试 $test_only + 文档 $doc（疑探针口径漂移）" >&2
   fail=1
 else
-  echo "    ✅ 分类闭合：total $total = 生产 $prod + 测试 $test_only"
-fi
-# ②b 生产面为零时，测试面应等于全仓（本仓既定形态，见 §3.5.5）
-if [[ "$prod" -eq 0 && "$test_only" -ne "$total" ]]; then
-  echo "❌ 生产面为零但全仓仍有非测试命中（疑探针失效）" >&2
-  fail=1
+  echo "    ✅ 分类闭合：total $total = 生产 $prod + 测试 $test_only + 文档 $doc"
 fi
 
-# ③ 负向自检：注入一处冗余标注，必须变红
-probe_file="lib/qr_build.mbt"
+# ③ 负向自检：注入 1 处冗余变体标注，必须变红。
+#    选 `lib/fast_qr_moonbit_wbtest.mbt`（包内测试，裸变体 `Shape::from_name("SQUARE") != Shape::Square`）：
+#    给右侧裸变体补回 `Shape::` 前缀 —— 目标类型由 `!=` 左侧唯一确定，编译器应报 0073。
+probe_file="lib/fast_qr_moonbit_wbtest.mbt"
 cp "$probe_file" "$probe_file.warn0073.bak"
 python3 - "$probe_file" <<'PY'
-import re, sys
+import sys
 p = sys.argv[1]
 s = open(p, encoding="utf-8").read()
-# 找到第一个 `{ ` 结构的返回值字面量并补回 `QRCode::`
-s2 = s.replace("  {\n    data,", "  QRCode::{\n    data,", 1)
-assert s2 != s, "负向探针未能改动源码（结构已变，请更新探针）"
-open(p, "w", encoding="utf-8").write(s2)
+needle = 'Shape::from_name("SQUARE") != Square'
+repl = 'Shape::from_name("SQUARE") != Shape::Square'
+assert needle in s, "负向探针锚点未命中（源码结构已变，请更新探针锚点）"
+open(p, "w", encoding="utf-8").write(s.replace(needle, repl, 1))
 PY
-neg_prod="$(count_nonempty "$(collect_0073 lib | grep -E "$PROD_RE" | grep -vE "$TEST_RE")")"
+neg_total="$(count_nonempty "$(collect_0073 lib)")"
 mv "$probe_file.warn0073.bak" "$probe_file"
-if [[ "$neg_prod" -lt 1 ]]; then
-  echo "❌ 负向自检失败：注入冗余标注后生产面仍报 0（判据已失效，防假绿）" >&2
+if [[ "$neg_total" -lt 1 ]]; then
+  echo "❌ 负向自检失败：注入冗余标注后全仓仍报 0（判据已失效，防假绿）" >&2
   fail=1
 else
-  echo "    ✅ 负向自检通过（注入 1 处 ⇒ 生产面报 $neg_prod，门禁能变红）"
+  echo "    ✅ 负向自检通过（注入 1 处 ⇒ 全仓报 $neg_total，门禁能变红）"
 fi
 
 echo
@@ -102,4 +103,4 @@ if (( fail )); then
   echo ">> 0073 门禁未通过 ❌" >&2
   exit 1
 fi
-echo ">> 0073 门禁全绿 ✅（生产面零命中；测试面 $test_only 处为既定风格，见 §3.5.5）"
+echo ">> 0073 门禁全绿 ✅（全仓零命中，见 §3.5.5）"
