@@ -13,6 +13,6 @@ import {
   "TryAndRun-TvT/fast_qr_moonbit/lib",
 }
 
-// 启用 `unnecessary_annotation`(0073)：见 docs/01-规格/moonbit-工具链版本与特性适配评估.md §4.2。
+// 启用 `unnecessary_annotation`(0073)：见 docs/项目汇总文档.md §3.5.5（0073 分层判据）。
 
 warnings = "+73"

@@ -38,7 +38,7 @@ pub(all) struct QRCode {
 /// 构造一个边长 `size`、矩阵全为亮色数据模块、元数据全 `None` 的空 `QRCode`。
 pub fn QRCode::default(size : Int32) -> QRCode {
   let data = Array::make(QR_MAX_MODULES, Module::data(false))
-  QRCode::{ data, size, version: None, ecl: None, mask: None, mode: None, }
+  { data, size, version: None, ecl: None, mask: None, mode: None, }
 }
 
 ///|
@@ -54,7 +54,7 @@ pub fn QRCode::default(size : Int32) -> QRCode {
 /// 避免 `default(size)` 的「边长 + 元数据全 None」双重歧义。
 /// 本函数是「按版本取空矩阵」的**唯一入口**。
 pub fn QRCode::empty(v : Version) -> QRCode {
-  QRCode::{
+  {
     data: Array::make(QR_MAX_MODULES, Module::data(false)),
     size: v.width(),
     version: Some(v),
@@ -82,7 +82,7 @@ pub fn QRCode::set(
   // （Array 是引用类型，直接 `data = self.data` 会原地改源，破坏不可变语义）
   let data = self.data.copy()
   data[row * self.size + col] = m
-  QRCode::{
+  {
     data,
     size: self.size,
     version: self.version,

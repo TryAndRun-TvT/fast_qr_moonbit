@@ -27,7 +27,7 @@ pub(all) struct QRBuilder {
 ///|
 /// 以字节输入构造 `QRBuilder`（全部参数缺省 None，走自动）。
 pub fn QRBuilder::new(input : Array[Byte]) -> QRBuilder {
-  QRBuilder::{ input, mode: None, ecl: None, version: None, mask: None, }
+  { input, mode: None, ecl: None, version: None, mask: None, }
 }
 
 ///|
@@ -43,7 +43,7 @@ pub fn QRBuilder::from_string(s : String) -> QRBuilder {
 ///|
 /// 强制编码模式（不可变式：返回新 `QRBuilder`）。
 pub fn QRBuilder::mode(self : QRBuilder, m : Mode) -> QRBuilder {
-  QRBuilder::{
+  {
     input: self.input,
     mode: Some(m),
     ecl: self.ecl,
@@ -55,7 +55,7 @@ pub fn QRBuilder::mode(self : QRBuilder, m : Mode) -> QRBuilder {
 ///|
 /// 强制纠错级别（不可变式：返回新 `QRBuilder`）。
 pub fn QRBuilder::ecl(self : QRBuilder, e : ECL) -> QRBuilder {
-  QRBuilder::{
+  {
     input: self.input,
     mode: self.mode,
     ecl: Some(e),
@@ -67,7 +67,7 @@ pub fn QRBuilder::ecl(self : QRBuilder, e : ECL) -> QRBuilder {
 ///|
 /// 强制版本（不可变式：返回新 `QRBuilder`）。
 pub fn QRBuilder::version(self : QRBuilder, v : Version) -> QRBuilder {
-  QRBuilder::{
+  {
     input: self.input,
     mode: self.mode,
     ecl: self.ecl,
@@ -79,7 +79,7 @@ pub fn QRBuilder::version(self : QRBuilder, v : Version) -> QRBuilder {
 ///|
 /// 强制掩码（不可变式：返回新 `QRBuilder`）。
 pub fn QRBuilder::mask(self : QRBuilder, m : Mask) -> QRBuilder {
-  QRBuilder::{
+  {
     input: self.input,
     mode: self.mode,
     ecl: self.ecl,

@@ -96,7 +96,7 @@ fn wrap_packed(
     data[i] = Module::new(value, t)
     i += 1
   }
-  QRCode::{
+  {
     data,
     size,
     version: Some(Version::from_int(version_idx)),

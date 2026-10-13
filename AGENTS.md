@@ -100,6 +100,7 @@
 ```bash
 export PATH="$HOME/.moon/bin:$PATH"
 moon fmt && moon info && moon check --deny-warn && moon test
+bash scripts/warn0073.sh   # 0073 生产面零命中（含负向自检）——见 docs/项目汇总文档.md §3.5.5
 # 后端回归（release，显式构建 lib 与 cmd/main；两个受支持后端都要过；js 已移除）
 for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/main --target $t --release; moon test --target $t; done
 ```
@@ -110,8 +111,8 @@ for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/m
 > README 示例过去只能靠人工实测，现在由门禁兜底（见 docs/04-元/README优化-冗余清理与最佳实践.md）。
 
 > **push CI 已于 2026-09-14 移除**（每次推送重复全量构建+测试，资源收益不成比例）。
-> 原 CI 阶段（fmt / check / test / docs-link-check / test-scale / build-and-run / diff-gate /
-> publish-check）**脚本均在 `scripts/` 下且零改动**，改为本地/发布前按需执行：
+> 原 CI 阶段（fmt / check / warn0073 / test / docs-link-check / test-scale / build-and-run /
+> diff-gate / publish-check）**脚本均在 `scripts/` 下**，改为本地/发布前按需执行：
 >
 > ```bash
 > bash scripts/gates.sh                        # 一键全量门禁（等价于原 push 流水线）

@@ -56,18 +56,13 @@ pub(all) struct SvgBuilder {
 ///|
 /// 默认值构造（对齐参考 `Default for SvgBuilder`）。
 pub fn SvgBuilder::default() -> SvgBuilder {
-  SvgBuilder::{
-    margin: 4,
-    background_color: "#ffffff",
-    dot_color: "#000000",
-    shapes: [],
-  }
+  { margin: 4, background_color: "#ffffff", dot_color: "#000000", shapes: [], }
 }
 
 ///|
 /// 设置外边距（不可变式：返回新 `SvgBuilder`）。
 pub fn SvgBuilder::margin(self : SvgBuilder, m : Int32) -> SvgBuilder {
-  SvgBuilder::{
+  {
     margin: m,
     background_color: self.background_color,
     dot_color: self.dot_color,
@@ -81,7 +76,7 @@ pub fn SvgBuilder::module_color(
   self : SvgBuilder,
   color : String,
 ) -> SvgBuilder {
-  SvgBuilder::{
+  {
     margin: self.margin,
     background_color: self.background_color,
     dot_color: color,
@@ -95,7 +90,7 @@ pub fn SvgBuilder::background_color(
   self : SvgBuilder,
   color : String,
 ) -> SvgBuilder {
-  SvgBuilder::{
+  {
     margin: self.margin,
     background_color: color,
     dot_color: self.dot_color,
@@ -108,7 +103,7 @@ pub fn SvgBuilder::background_color(
 pub fn SvgBuilder::shape(self : SvgBuilder, s : Shape) -> SvgBuilder {
   let shapes = self.shapes.copy()
   shapes.push(s)
-  SvgBuilder::{
+  {
     margin: self.margin,
     background_color: self.background_color,
     dot_color: self.dot_color,
