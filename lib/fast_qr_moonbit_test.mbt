@@ -5,7 +5,7 @@ test "public_ecl_api" {
   // ECL 序号映射与默认级别（缺省 Quartile，由 QRBuilder/select_capacity 直接取 ECL::Q）
   assert_eq(@lib.ECL::L.to_int(), 0)
   assert_eq(@lib.ECL::Q.to_int(), 2)
-  assert_eq(@lib.ECL::to_char(@lib.ECL::Q), 'Q')
+  assert_eq(@lib.ECL::to_char(Q), 'Q')
 }
 
 ///|
@@ -41,7 +41,7 @@ test "public_module_type" {
 
 ///|
 test "public_qrcode_default" {
-  let qr = @lib.QRCode::empty(@lib.Version::V40)
+  let qr = @lib.QRCode::empty(V40)
   assert_eq(qr.size(), 177)
   // 默认矩阵全为亮色数据模块
   assert_eq(qr.get(0, 0).value(), false)
@@ -93,12 +93,7 @@ test "public_select_capacity_auto" {
 test "public_select_capacity_specified_ok" {
   // 指定 version V05(4) >= 自动 V01(0) → 采用 V05
   let input = bstr("12345")
-  let r = @lib.QRCode::select_capacity(
-    input,
-    None,
-    None,
-    Some(@lib.Version::V05),
-  )
+  let r = @lib.QRCode::select_capacity(input, None, None, Some(V05))
   match r {
     Ok((_, _, v)) => assert_eq(v, @lib.Version::V05.to_int())
     Err(_) => fail("expected Ok when specified version big enough")
@@ -109,12 +104,7 @@ test "public_select_capacity_specified_ok" {
 test "public_select_capacity_too_small_version" {
   // Numeric-Q V01 上限 27；28 位需 V02，强制 V01 → SpecifiedVersion
   let input = bstr("1234567890123456789012345678")
-  let r = @lib.QRCode::select_capacity(
-    input,
-    None,
-    None,
-    Some(@lib.Version::V01),
-  )
+  let r = @lib.QRCode::select_capacity(input, None, None, Some(V01))
   match r {
     Ok(_) => fail("expected Err(SpecifiedVersion)")
     Err(e) =>
@@ -128,7 +118,7 @@ test "public_select_capacity_too_small_version" {
 test "public_select_capacity_data_too_big" {
   // Byte-Q 全 2000 字节超 V40(1663) → EncodedData
   let input = Array::make(2000, b'x')
-  let r = @lib.QRCode::select_capacity(input, Some(@lib.Mode::Byte), None, None)
+  let r = @lib.QRCode::select_capacity(input, Some(Byte), None, None)
   match r {
     Ok(_) => fail("expected Err(EncodedData)")
     Err(e) => if e != EncodedData { fail("expected EncodedData, got other") }
@@ -215,51 +205,30 @@ test "public_select_capacity_explicit_mode_respected" {
   // '1' × 41：Numeric-L V01 上限恰 41；Alnum-L 上限 25；Byte-L 上限 17。
   // 同一输入按模式给出**三个不同的最小版本**，这是「模式被尊重」的判据。
   let d41 = Array::make(41, b'1')
-  assert_cap(
-    "41-digit Numeric-L",
-    d41,
-    Some(@lib.Mode::Numeric),
-    Some(@lib.ECL::L),
-    None,
-    (0, 0, 0),
-  )
+  assert_cap("41-digit Numeric-L", d41, Some(Numeric), Some(L), None, (0, 0, 0))
   assert_cap(
     "41-digit Alnum-L",
     d41,
-    Some(@lib.Mode::Alphanumeric),
-    Some(@lib.ECL::L),
+    Some(Alphanumeric),
+    Some(L),
     None,
     (1, 0, 1),
   )
-  assert_cap(
-    "41-digit Byte-L",
-    d41,
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    None,
-    (2, 0, 2),
-  )
+  assert_cap("41-digit Byte-L", d41, Some(Byte), Some(L), None, (2, 0, 2))
   // 交叉验证：同一输入 `mode=None` 自动回退到 Numeric → 仍是最小 V01
-  assert_cap("41-digit auto-L", d41, None, Some(@lib.ECL::L), None, (0, 0, 0))
+  assert_cap("41-digit auto-L", d41, None, Some(L), None, (0, 0, 0))
   // 非全数字串无法回退 Numeric：'A' × 30 自动 → Alnum（V01-L 上限 25 → V02）
   let a30 = Array::make(30, b'A')
-  assert_cap("30-char auto-L", a30, None, Some(@lib.ECL::L), None, (1, 0, 1))
+  assert_cap("30-char auto-L", a30, None, Some(L), None, (1, 0, 1))
   assert_cap(
     "30-char Alnum-L",
     a30,
-    Some(@lib.Mode::Alphanumeric),
-    Some(@lib.ECL::L),
+    Some(Alphanumeric),
+    Some(L),
     None,
     (1, 0, 1),
   )
-  assert_cap(
-    "30-char Byte-L",
-    a30,
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    None,
-    (2, 0, 1),
-  )
+  assert_cap("30-char Byte-L", a30, Some(Byte), Some(L), None, (2, 0, 1))
 }
 
 ///|
@@ -271,80 +240,80 @@ test "public_select_capacity_specified_version_mode_aware" {
   assert_cap(
     "Byte-H-V01 len7",
     Array::make(7, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::H),
-    Some(@lib.Version::V01),
+    Some(Byte),
+    Some(H),
+    Some(V01),
     (2, 3, 0),
   )
   assert_ver_low(
     "Byte-H-V01 len8",
     Array::make(8, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::H),
-    Some(@lib.Version::V01),
+    Some(Byte),
+    Some(H),
+    Some(V01),
   )
   assert_ver_low(
     "Byte-H-V01 len18",
     Array::make(18, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::H),
-    Some(@lib.Version::V01),
+    Some(Byte),
+    Some(H),
+    Some(V01),
   )
   // 同一输入换 Numeric 模式：V01-H 上限 17 → len8 合法（证明判据确实按模式走）
   assert_cap(
     "Numeric-H-V01 len8",
     Array::make(8, b'1'),
-    Some(@lib.Mode::Numeric),
-    Some(@lib.ECL::H),
-    Some(@lib.Version::V01),
+    Some(Numeric),
+    Some(H),
+    Some(V01),
     (0, 3, 0),
   )
   // ── Byte-L-V01 上限 17 ──
   assert_cap(
     "Byte-L-V01 len17",
     Array::make(17, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V01),
+    Some(Byte),
+    Some(L),
+    Some(V01),
     (2, 0, 0),
   )
   assert_ver_low(
     "Byte-L-V01 len18",
     Array::make(18, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V01),
+    Some(Byte),
+    Some(L),
+    Some(V01),
   )
   // ── Numeric-L-V01 上限 41 / Alnum-L-V01 上限 25 ──
   assert_cap(
     "Numeric-L-V01 len41",
     Array::make(41, b'1'),
-    Some(@lib.Mode::Numeric),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V01),
+    Some(Numeric),
+    Some(L),
+    Some(V01),
     (0, 0, 0),
   )
   assert_ver_low(
     "Numeric-L-V01 len42",
     Array::make(42, b'1'),
-    Some(@lib.Mode::Numeric),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V01),
+    Some(Numeric),
+    Some(L),
+    Some(V01),
   )
   assert_ver_low(
     "Alnum-L-V01 len26",
     Array::make(26, b'A'),
-    Some(@lib.Mode::Alphanumeric),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V01),
+    Some(Alphanumeric),
+    Some(L),
+    Some(V01),
   )
   // ── 显式大版本：按该版本自身 CCI 档位复算 ──
   assert_cap(
     "Byte-L-V40 len2953",
     Array::make(2953, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V40),
+    Some(Byte),
+    Some(L),
+    Some(V40),
     (2, 0, 39),
   )
   // len2954 超出 Byte-L 全谱系上限 → 先撞 EncodedData（全局上界先于指定版本检查），
@@ -352,9 +321,9 @@ test "public_select_capacity_specified_version_mode_aware" {
   assert_too_big(
     "Byte-L-V40 len2954",
     Array::make(2954, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V40),
+    Some(Byte),
+    Some(L),
+    Some(V40),
   )
 }
 
@@ -365,23 +334,23 @@ test "public_select_capacity_too_big_mode_aware" {
   assert_too_big(
     "Byte-Q len1664",
     Array::make(1664, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::Q),
+    Some(Byte),
+    Some(Q),
     None,
   )
   assert_cap(
     "Byte-Q len1663",
     Array::make(1663, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::Q),
+    Some(Byte),
+    Some(Q),
     None,
     (2, 2, 39),
   )
   assert_too_big(
     "Byte-H len1274",
     Array::make(1274, b'x'),
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::H),
+    Some(Byte),
+    Some(H),
     None,
   )
 }
@@ -392,13 +361,13 @@ test "public_select_capacity_too_big_mode_aware" {
 test "public_builder_explicit_mode_uses_mode_encoder" {
   // '1' × 30：显式 Byte + ECL L → 需 V02（Byte-L-V01 上限 17）
   let r_byte = @lib.QRBuilder::from_string("111111111111111111111111111111")
-    .mode(@lib.Mode::Byte)
-    .ecl(@lib.ECL::L)
+    .mode(Byte)
+    .ecl(L)
     .build()
   match r_byte {
     Ok(q) => {
-      assert_eq(q.mode(), Some(@lib.Mode::Byte))
-      assert_eq(q.version(), Some(@lib.Version::V02))
+      assert_eq(q.mode(), Some(Byte))
+      assert_eq(q.version(), Some(V02))
       assert_eq(q.size(), 25)
     }
     Err(_) =>
@@ -408,12 +377,12 @@ test "public_builder_explicit_mode_uses_mode_encoder" {
   }
   // 同输入改 Numeric → V01（Numeric-L-V01 上限 41）
   let r_num = @lib.QRBuilder::from_string("111111111111111111111111111111")
-    .mode(@lib.Mode::Numeric)
-    .ecl(@lib.ECL::L)
+    .mode(Numeric)
+    .ecl(L)
     .build()
   match r_num {
     Ok(q) => {
-      assert_eq(q.version(), Some(@lib.Version::V01))
+      assert_eq(q.version(), Some(V01))
       assert_eq(q.size(), 21)
     }
     Err(_) =>
@@ -428,11 +397,11 @@ test "public_builder_explicit_mode_uses_mode_encoder" {
 /// 边长由版本推导、矩阵全亮、仅 version 元数据置位，作为宿主自建矩阵的干净起点。
 /// 本函数是**唯一**空矩阵入口（本用例锁该契约）。
 test "public_qrcode_empty" {
-  let qr = @lib.QRCode::empty(@lib.Version::V01)
+  let qr = @lib.QRCode::empty(V01)
   assert_eq(qr.size(), 21)
   assert_eq(qr.data().length(), @lib.QR_MAX_MODULES)
   let (v, ecl, mask, mode) = qr.meta()
-  assert_eq(v, Some(@lib.Version::V01))
+  assert_eq(v, Some(V01))
   assert_eq(ecl, None)
   assert_eq(mask, None)
   assert_eq(mode, None)
@@ -447,10 +416,7 @@ test "public_qrcode_empty" {
   // 版本 → 边长契约（V01=21），与 Version::width() 单一事实源一致
   assert_eq(@lib.Version::V01.width(), 21)
   // 另一版本交叉校验（非法入参不存在：Version 枚举穷尽 V01..V40）
-  assert_eq(
-    @lib.QRCode::empty(@lib.Version::V40).size(),
-    @lib.Version::V40.width(),
-  )
+  assert_eq(@lib.QRCode::empty(V40).size(), @lib.Version::V40.width())
 }
 
 ///|
@@ -463,10 +429,10 @@ test "public_build_fixed_specified_version_too_small" {
   match
     @lib.QRCode::build_fixed(
       input,
-      Some(@lib.Mode::Numeric),
-      Some(@lib.ECL::Q),
-      Some(@lib.Version::V01),
-      @lib.Mask::Checkerboard,
+      Some(Numeric),
+      Some(Q),
+      Some(V01),
+      Checkerboard,
     ) {
     Ok(_) =>
       fail(
@@ -486,13 +452,7 @@ test "public_build_fixed_specified_version_too_small" {
 test "public_build_fixed_data_too_big" {
   let input = Array::make(2000, b'A')
   match
-    @lib.QRCode::build_fixed(
-      input,
-      Some(@lib.Mode::Byte),
-      Some(@lib.ECL::Q),
-      None,
-      @lib.Mask::Checkerboard,
-    ) {
+    @lib.QRCode::build_fixed(input, Some(Byte), Some(Q), None, Checkerboard) {
     Ok(_) =>
       fail(
         "qr_build.build_fixed(2000 bytes, Byte-Q): got=Ok want=Err(EncodedData)",

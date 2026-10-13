@@ -12,17 +12,17 @@ test "qr_builder_chain_equals_build_fixed" {
   let input = bstr("hi")
   // 指定 mode/ecl/version/mask：走固定 mask 路径
   let via_builder = @lib.QRBuilder::new(input)
-    .mode(@lib.Mode::Byte)
-    .ecl(@lib.ECL::L)
-    .version(@lib.Version::V05)
-    .mask(@lib.Mask::Fields)
+    .mode(Byte)
+    .ecl(L)
+    .version(V05)
+    .mask(Fields)
     .build()
   let via_func = @lib.QRCode::build(
     input,
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::L),
-    Some(@lib.Version::V05),
-    Some(@lib.Mask::Fields),
+    Some(Byte),
+    Some(L),
+    Some(V05),
+    Some(Fields),
   )
   match (via_builder, via_func) {
     (Ok(a), Ok(b)) => {
@@ -39,17 +39,11 @@ test "qr_builder_chain_equals_build_auto" {
   let input = bstr("Hello World!")
   // 固定 mode/ecl/version、mask=None → 自动择优
   let via_builder = @lib.QRBuilder::new(input)
-    .mode(@lib.Mode::Byte)
-    .ecl(@lib.ECL::M)
-    .version(@lib.Version::V02)
+    .mode(Byte)
+    .ecl(M)
+    .version(V02)
     .build()
-  let via_func = @lib.QRCode::build(
-    input,
-    Some(@lib.Mode::Byte),
-    Some(@lib.ECL::M),
-    Some(@lib.Version::V02),
-    None,
-  )
+  let via_func = @lib.QRCode::build(input, Some(Byte), Some(M), Some(V02), None)
   match (via_builder, via_func) {
     (Ok(a), Ok(b)) => {
       assert_eq(a.size(), b.size())
@@ -75,9 +69,9 @@ test "qr_builder_default_auto_path" {
       assert_eq(a.mask(), b.mask())
       assert_eq(a.mode(), b.mode())
       // 语义核对：ecl 默认 Q；mode 自动回退 Numeric
-      assert_eq(a.ecl(), Some(@lib.ECL::Q))
-      assert_eq(a.mode(), Some(@lib.Mode::Numeric))
-      assert_eq(a.version(), Some(@lib.Version::V01))
+      assert_eq(a.ecl(), Some(Q))
+      assert_eq(a.mode(), Some(Numeric))
+      assert_eq(a.version(), Some(V01))
     }
     _ => fail("expected both Ok")
   }
@@ -99,7 +93,7 @@ test "qr_builder_from_string_equals_bytes" {
 /// QRBuilder 错误面：数据超 V40 容量 → Err(EncodedData)。
 test "qr_builder_data_too_big" {
   let input = Array::make(2000, b'x')
-  let r = @lib.QRBuilder::new(input).mode(@lib.Mode::Byte).build()
+  let r = @lib.QRBuilder::new(input).mode(Byte).build()
   match r {
     Ok(_) => fail("expected Err(EncodedData)")
     Err(e) => if e != EncodedData { fail("expected EncodedData, got other") }
@@ -110,7 +104,7 @@ test "qr_builder_data_too_big" {
 /// QRBuilder 错误面：指定版本小于最小适配 → Err(SpecifiedVersion)。
 test "qr_builder_version_too_small" {
   let input = bstr("1234567890123456789012345678") // Numeric-Q 需 V02
-  let r = @lib.QRBuilder::new(input).version(@lib.Version::V01).build()
+  let r = @lib.QRBuilder::new(input).version(V01).build()
   match r {
     Ok(_) => fail("expected Err(SpecifiedVersion)")
     Err(e) =>
@@ -135,7 +129,7 @@ test "t2d_mask_selection_considers_columns" {
   for ch in "https://fast-qr.com/".to_array() {
     inp.push(ch.to_int().to_byte())
   }
-  match @lib.QRBuilder::new(inp).ecl(@lib.ECL::H).build() {
+  match @lib.QRBuilder::new(inp).ecl(H).build() {
     Ok(qr) =>
       match qr.mask {
         Some(m) =>

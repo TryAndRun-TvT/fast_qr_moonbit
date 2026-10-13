@@ -11,7 +11,7 @@
 #
 # 纪律（同 docs-date-check.sh）：「发现告警」**永不**导致非零退出（只提示）；
 #   仅当工具链不可用等**工具级错误**才非零退出。
-# 依据：docs/项目汇总文档.md §3.5（工具链升级适配清单）· §3.5.5（0073 分层判据）。
+# 依据：docs/项目汇总文档.md §3.5（工具链升级适配清单）· §3.5.5（0073 判据与全仓归零）。
 # 用法: bash scripts/toolchain-probe.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -66,8 +66,8 @@ else:
         top = ", ".join(f"{f}×{k}" for f, k in files[c].most_common(3))
         print(f"    {c}   {n:4d}   {top}")
     print(f"    合计 {sum(hist.values())} 处；编号 {', '.join(sorted(hist))}")
-    # 0073 分层提示（本仓判据见 docs/项目汇总文档.md §3.5.5）：
-    #   生产源码应为零；测试文件的显式标注是既定风格。行政守门见 scripts/warn0073.sh。
+    # 0073 提示（本仓判据见 docs/项目汇总文档.md §3.5.5）：
+    #   全仓应为零（生产源码 / 测试文件 / README 文档测试三面）。行政守门见 scripts/warn0073.sh。
     if hist.get("0073"):
         import re as _re
         prod = sum(
@@ -77,7 +77,9 @@ else:
         if prod:
             print(f"    ⚠️ 0073 命中生产源码 {prod} 处（应为 0）—— 跑 bash scripts/warn0073.sh 定位")
         else:
-            print("    ℹ️ 0073 生产源码零命中（其余均在测试文件，属既定风格，见 §3.5.5）")
+            print(f"    ⚠️ 0073 命中测试/文档面 {hist['0073']} 处（本仓口径为全仓零命中）—— 跑 bash scripts/warn0073.sh 定位")
+    else:
+        print("    ✅ 0073 全仓零命中（生产源码 / 测试文件 / README 文档测试三面均无）")
 PY
 rm -f "$tmp"
 

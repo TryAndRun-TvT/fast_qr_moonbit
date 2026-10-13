@@ -33,7 +33,7 @@ test "s7_svg_mini_default_square" {
 test "s7_svg_mini_square" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4,4h1v1h-1M5,4h1v1h-1M10,4h1v1h-1M4,5h1v1h-1M7,5h1v1h-1M9,5h1v1h-1M6,6h1v1h-1M8,6h1v1h-1M7,7h1v1h-1M10,7h1v1h-1M4,8h1v1h-1M6,8h1v1h-1M8,8h1v1h-1M10,8h1v1h-1M5,9h1v1h-1M9,9h1v1h-1M4,10h1v1h-1M7,10h1v1h-1M10,10h1v1h-1\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::Square),
+    Some(Square),
   )
 }
 
@@ -42,7 +42,7 @@ test "s7_svg_mini_square" {
 test "s7_svg_mini_circle" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M5,4.5a.5,.5 0 1,1 0,-.1M6,4.5a.5,.5 0 1,1 0,-.1M11,4.5a.5,.5 0 1,1 0,-.1M5,5.5a.5,.5 0 1,1 0,-.1M8,5.5a.5,.5 0 1,1 0,-.1M10,5.5a.5,.5 0 1,1 0,-.1M7,6.5a.5,.5 0 1,1 0,-.1M9,6.5a.5,.5 0 1,1 0,-.1M8,7.5a.5,.5 0 1,1 0,-.1M11,7.5a.5,.5 0 1,1 0,-.1M5,8.5a.5,.5 0 1,1 0,-.1M7,8.5a.5,.5 0 1,1 0,-.1M9,8.5a.5,.5 0 1,1 0,-.1M11,8.5a.5,.5 0 1,1 0,-.1M6,9.5a.5,.5 0 1,1 0,-.1M10,9.5a.5,.5 0 1,1 0,-.1M5,10.5a.5,.5 0 1,1 0,-.1M8,10.5a.5,.5 0 1,1 0,-.1M11,10.5a.5,.5 0 1,1 0,-.1\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::Circle),
+    Some(Circle),
   )
 }
 
@@ -51,7 +51,7 @@ test "s7_svg_mini_circle" {
 test "s7_svg_mini_roundedsquare" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4.2,4.2 4.8,4.2 4.8,4.8 4.2,4.8zM5.2,4.2 5.8,4.2 5.8,4.8 5.2,4.8zM10.2,4.2 10.8,4.2 10.8,4.8 10.2,4.8zM4.2,5.2 4.8,5.2 4.8,5.8 4.2,5.8zM7.2,5.2 7.8,5.2 7.8,5.8 7.2,5.8zM9.2,5.2 9.8,5.2 9.8,5.8 9.2,5.8zM6.2,6.2 6.8,6.2 6.8,6.8 6.2,6.8zM8.2,6.2 8.8,6.2 8.8,6.8 8.2,6.8zM7.2,7.2 7.8,7.2 7.8,7.8 7.2,7.8zM10.2,7.2 10.8,7.2 10.8,7.8 10.2,7.8zM4.2,8.2 4.8,8.2 4.8,8.8 4.2,8.8zM6.2,8.2 6.8,8.2 6.8,8.8 6.2,8.8zM8.2,8.2 8.8,8.2 8.8,8.8 8.2,8.8zM10.2,8.2 10.8,8.2 10.8,8.8 10.2,8.8zM5.2,9.2 5.8,9.2 5.8,9.8 5.2,9.8zM9.2,9.2 9.8,9.2 9.8,9.8 9.2,9.8zM4.2,10.2 4.8,10.2 4.8,10.8 4.2,10.8zM7.2,10.2 7.8,10.2 7.8,10.8 7.2,10.8zM10.2,10.2 10.8,10.2 10.8,10.8 10.2,10.8z\" stroke-width=\".3\" stroke-linejoin=\"round\" stroke=\"#000000\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::RoundedSquare),
+    Some(RoundedSquare),
   )
 }
 
@@ -60,7 +60,7 @@ test "s7_svg_mini_roundedsquare" {
 test "s7_svg_mini_vertical" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4.1,4h.8v1h-.8M5.1,4h.8v1h-.8M10.1,4h.8v1h-.8M4.1,5h.8v1h-.8M7.1,5h.8v1h-.8M9.1,5h.8v1h-.8M6.1,6h.8v1h-.8M8.1,6h.8v1h-.8M7.1,7h.8v1h-.8M10.1,7h.8v1h-.8M4.1,8h.8v1h-.8M6.1,8h.8v1h-.8M8.1,8h.8v1h-.8M10.1,8h.8v1h-.8M5.1,9h.8v1h-.8M9.1,9h.8v1h-.8M4.1,10h.8v1h-.8M7.1,10h.8v1h-.8M10.1,10h.8v1h-.8\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::Vertical),
+    Some(Vertical),
   )
 }
 
@@ -69,7 +69,7 @@ test "s7_svg_mini_vertical" {
 test "s7_svg_mini_horizontal" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4,4.1h1v.8h-1M5,4.1h1v.8h-1M10,4.1h1v.8h-1M4,5.1h1v.8h-1M7,5.1h1v.8h-1M9,5.1h1v.8h-1M6,6.1h1v.8h-1M8,6.1h1v.8h-1M7,7.1h1v.8h-1M10,7.1h1v.8h-1M4,8.1h1v.8h-1M6,8.1h1v.8h-1M8,8.1h1v.8h-1M10,8.1h1v.8h-1M5,9.1h1v.8h-1M9,9.1h1v.8h-1M4,10.1h1v.8h-1M7,10.1h1v.8h-1M10,10.1h1v.8h-1\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::Horizontal),
+    Some(Horizontal),
   )
 }
 
@@ -78,7 +78,7 @@ test "s7_svg_mini_horizontal" {
 test "s7_svg_mini_diamond" {
   assert_mini_shape(
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4.5,4l.5,.5l-.5,.5l-.5,-.5zM5.5,4l.5,.5l-.5,.5l-.5,-.5zM10.5,4l.5,.5l-.5,.5l-.5,-.5zM4.5,5l.5,.5l-.5,.5l-.5,-.5zM7.5,5l.5,.5l-.5,.5l-.5,-.5zM9.5,5l.5,.5l-.5,.5l-.5,-.5zM6.5,6l.5,.5l-.5,.5l-.5,-.5zM8.5,6l.5,.5l-.5,.5l-.5,-.5zM7.5,7l.5,.5l-.5,.5l-.5,-.5zM10.5,7l.5,.5l-.5,.5l-.5,-.5zM4.5,8l.5,.5l-.5,.5l-.5,-.5zM6.5,8l.5,.5l-.5,.5l-.5,-.5zM8.5,8l.5,.5l-.5,.5l-.5,-.5zM10.5,8l.5,.5l-.5,.5l-.5,-.5zM5.5,9l.5,.5l-.5,.5l-.5,-.5zM9.5,9l.5,.5l-.5,.5l-.5,-.5zM4.5,10l.5,.5l-.5,.5l-.5,-.5zM7.5,10l.5,.5l-.5,.5l-.5,-.5zM10.5,10l.5,.5l-.5,.5l-.5,-.5z\" fill=\"#000000\"/></svg>",
-    Some(@lib.Shape::Diamond),
+    Some(Diamond),
   )
 }
 
@@ -87,8 +87,8 @@ test "s7_svg_mini_diamond" {
 test "s7_svg_mini_multi" {
   let m = mini7()
   let got = @lib.SvgBuilder::default()
-    .shape(@lib.Shape::Square)
-    .shape(@lib.Shape::RoundedSquare)
+    .shape(Square)
+    .shape(RoundedSquare)
     .to_str(m)
   if got !=
     "<svg viewBox=\"0 0 15 15\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"15px\" height=\"15px\" fill=\"#ffffff\"/><path d=\"M4,4h1v1h-1M5,4h1v1h-1M10,4h1v1h-1M4,5h1v1h-1M7,5h1v1h-1M9,5h1v1h-1M6,6h1v1h-1M8,6h1v1h-1M7,7h1v1h-1M10,7h1v1h-1M4,8h1v1h-1M6,8h1v1h-1M8,8h1v1h-1M10,8h1v1h-1M5,9h1v1h-1M9,9h1v1h-1M4,10h1v1h-1M7,10h1v1h-1M10,10h1v1h-1\" fill=\"#000000\"/><path d=\"M4.2,4.2 4.8,4.2 4.8,4.8 4.2,4.8zM5.2,4.2 5.8,4.2 5.8,4.8 5.2,4.8zM10.2,4.2 10.8,4.2 10.8,4.8 10.2,4.8zM4.2,5.2 4.8,5.2 4.8,5.8 4.2,5.8zM7.2,5.2 7.8,5.2 7.8,5.8 7.2,5.8zM9.2,5.2 9.8,5.2 9.8,5.8 9.2,5.8zM6.2,6.2 6.8,6.2 6.8,6.8 6.2,6.8zM8.2,6.2 8.8,6.2 8.8,6.8 8.2,6.8zM7.2,7.2 7.8,7.2 7.8,7.8 7.2,7.8zM10.2,7.2 10.8,7.2 10.8,7.8 10.2,7.8zM4.2,8.2 4.8,8.2 4.8,8.8 4.2,8.8zM6.2,8.2 6.8,8.2 6.8,8.8 6.2,8.8zM8.2,8.2 8.8,8.2 8.8,8.8 8.2,8.8zM10.2,8.2 10.8,8.2 10.8,8.8 10.2,8.8zM5.2,9.2 5.8,9.2 5.8,9.8 5.2,9.8zM9.2,9.2 9.8,9.2 9.8,9.8 9.2,9.8zM4.2,10.2 4.8,10.2 4.8,10.8 4.2,10.8zM7.2,10.2 7.8,10.2 7.8,10.8 7.2,10.8zM10.2,10.2 10.8,10.2 10.8,10.8 10.2,10.8z\" stroke-width=\".3\" stroke-linejoin=\"round\" stroke=\"#000000\" fill=\"#000000\"/></svg>" {
@@ -102,10 +102,10 @@ test "s7_svg_real_v01_square" {
   let qr = match
     @lib.QRCode::build(
       hi_input(),
-      Some(@lib.Mode::Byte),
-      Some(@lib.ECL::L),
-      Some(@lib.Version::V01),
-      Some(@lib.Mask::Checkerboard),
+      Some(Byte),
+      Some(L),
+      Some(V01),
+      Some(Checkerboard),
     ) {
     Ok(q) => q
     Err(_) => abort("svg real build")
@@ -122,7 +122,7 @@ test "s7_svg_real_v01_square" {
 test "s7_svg_default_guard" {
   let m = mini7()
   let a = @lib.SvgBuilder::default().to_str(m)
-  let b = @lib.SvgBuilder::default().shape(@lib.Shape::Square).to_str(m)
+  let b = @lib.SvgBuilder::default().shape(Square).to_str(m)
   if a != b {
     fail("default != explicit square")
   }
@@ -136,7 +136,7 @@ test "s7_svg_custom_params" {
     .margin(2)
     .background_color("#112233")
     .module_color("#445566")
-    .shape(@lib.Shape::Diamond)
+    .shape(Diamond)
     .to_str(m)
   // 边距 2 → W=2*2+7=11；首暗格(0,0)+margin2 → 坐标从 2 起；色 #445566 / 背景 #112233
   let header = "<svg viewBox=\"0 0 11 11\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"11px\" height=\"11px\" fill=\"#112233\"/>"

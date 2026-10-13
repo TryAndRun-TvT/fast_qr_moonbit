@@ -34,7 +34,7 @@ struct DecodeVector {
 /// 固化向量表（脚本生成，见文件头复跑路径）。
 fn decode_vectors() -> Array[DecodeVector] {
   [
-    DecodeVector::{
+    {
       index: 0,
       kind: "grid",
       mode: "Numeric",
@@ -44,7 +44,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "9999999999999999",
       fnv: "0c2dead0427fb2bf",
     },
-    DecodeVector::{
+    {
       index: 3,
       kind: "grid",
       mode: "Numeric",
@@ -54,7 +54,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
       fnv: "b77591ca5ca6cb11",
     },
-    DecodeVector::{
+    {
       index: 15,
       kind: "grid",
       mode: "Numeric",
@@ -64,7 +64,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
       fnv: "0a24973f0caae02d",
     },
-    DecodeVector::{
+    {
       index: 32,
       kind: "grid",
       mode: "Byte",
@@ -74,7 +74,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "zzzzzz",
       fnv: "0e72c40688c410bf",
     },
-    DecodeVector::{
+    {
       index: 47,
       kind: "grid",
       mode: "Byte",
@@ -84,7 +84,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       fnv: "259bb6bee13d28cc",
     },
-    DecodeVector::{
+    {
       index: 48,
       kind: "auto",
       mode: "Numeric",
@@ -94,7 +94,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "9999999999999999999999999999999999999999",
       fnv: "08155c53c6ba97cc",
     },
-    DecodeVector::{
+    {
       index: 49,
       kind: "auto",
       mode: "Numeric",
@@ -104,7 +104,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "9999999999999999999999999999999999999999",
       fnv: "4ad30106bbbeb160",
     },
-    DecodeVector::{
+    {
       index: 50,
       kind: "auto",
       mode: "Alphanumeric",
@@ -114,7 +114,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       fnv: "08bd483e2c246a4f",
     },
-    DecodeVector::{
+    {
       index: 51,
       kind: "auto",
       mode: "Alphanumeric",
@@ -124,7 +124,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       fnv: "90ee1495f176d7bc",
     },
-    DecodeVector::{
+    {
       index: 52,
       kind: "auto",
       mode: "Byte",
@@ -134,7 +134,7 @@ fn decode_vectors() -> Array[DecodeVector] {
       content: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       fnv: "14c3ab99ea97364f",
     },
-    DecodeVector::{
+    {
       index: 53,
       kind: "auto",
       mode: "Byte",
@@ -184,10 +184,10 @@ fn decode_fnv1a64(s : String) -> String {
 /// 版本短名（`V1`..`V40`）→ 公共 `Version` 枚举（`V01`..`V40`）。
 fn decode_version(name : String) -> @lib.Version {
   match name {
-    "V1" => @lib.Version::V01
-    "V5" => @lib.Version::V05
-    "V10" => @lib.Version::V10
-    _ => @lib.Version::V40
+    "V1" => V01
+    "V5" => V05
+    "V10" => V10
+    _ => V40
   }
 }
 
@@ -196,14 +196,14 @@ fn decode_version(name : String) -> @lib.Version {
 fn decode_rebuild(v : DecodeVector) -> String {
   let mode = match v.mode {
     "Numeric" => @lib.Mode::Numeric
-    "Alphanumeric" => @lib.Mode::Alphanumeric
-    _ => @lib.Mode::Byte
+    "Alphanumeric" => Alphanumeric
+    _ => Byte
   }
   let ecl = match v.ecl {
     "L" => @lib.ECL::L
-    "M" => @lib.ECL::M
-    "Q" => @lib.ECL::Q
-    _ => @lib.ECL::H
+    "M" => M
+    "Q" => Q
+    _ => H
   }
   let b = @lib.QRBuilder::from_string(v.content).mode(mode).ecl(ecl)
   // kind 决定是否强制版本：`grid` 强制定长版本，`auto` 走自动最小适配（bug 靶点）。

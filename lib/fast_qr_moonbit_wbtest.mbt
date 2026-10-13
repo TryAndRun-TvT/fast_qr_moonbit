@@ -81,10 +81,10 @@ test "ecl_ordering" {
 /// `ECL::to_char` 全 4 臂回环（S11 §4.1/§10.6 P1-2）：枚举全量断言，
 /// 锁「序号 → 显示字符」契约（此前只断言了 `L` 臂，M/Q/H 三臂未触达）。
 test "ecl_to_char_all_arms" {
-  assert_eq(ECL::to_char(ECL::L), 'L')
-  assert_eq(ECL::to_char(ECL::M), 'M')
-  assert_eq(ECL::to_char(ECL::Q), 'Q')
-  assert_eq(ECL::to_char(ECL::H), 'H')
+  assert_eq(ECL::to_char(L), 'L')
+  assert_eq(ECL::to_char(M), 'M')
+  assert_eq(ECL::to_char(Q), 'Q')
+  assert_eq(ECL::to_char(H), 'H')
   // 与 to_int 序号一一对应（0..=3），交叉验证不走同一条 match
   let chars : ReadOnlyArray[Char] = ['L', 'M', 'Q', 'H']
   for c in chars {
@@ -138,16 +138,16 @@ test "qr_code_default_meta" {
 
 ///|
 test "qr_code_empty_size" {
-  let qr = QRCode::empty(Version::V40)
+  let qr = QRCode::empty(V40)
   assert_eq(qr.size(), 177)
   assert_eq(qr.data().length(), 31329)
   let (v, _, _, _) = qr.meta()
-  assert_eq(v, Some(Version::V40))
+  assert_eq(v, Some(V40))
 }
 
 ///|
 test "qr_code_get_set" {
-  let qr = QRCode::empty(Version::V01)
+  let qr = QRCode::empty(V01)
   // 默认全亮数据模块
   assert_eq(qr.get(0, 0).value(), false)
   let dark = Module::data(true)
@@ -158,7 +158,7 @@ test "qr_code_get_set" {
 ///|
 test "qr_code_set_immutable_no_alias" {
   // 回归：QRCode::set 需不可变——返回新 QRCode 不得改到源（别名/共享数组回归）
-  let qr = QRCode::empty(Version::V01)
+  let qr = QRCode::empty(V01)
   let dark = Module::data(true)
   let qr2 = qr.set(0, 0, dark)
   assert_eq(qr2.get(0, 0).value(), true)
@@ -256,12 +256,12 @@ test "t5b_full_enum_roundtrip_and_bounds" {
 test "t5b_shape_from_name_roundtrip" {
   // 6 个内置形状的名字 ↔ 枚举**双向回环**（name() → from_name() 恒等）。
   let shapes : Array[Shape] = [
-    Shape::Square,
-    Shape::Circle,
-    Shape::RoundedSquare,
-    Shape::Vertical,
-    Shape::Horizontal,
-    Shape::Diamond,
+    Square,
+    Circle,
+    RoundedSquare,
+    Vertical,
+    Horizontal,
+    Diamond,
   ]
   for sh in shapes {
     let n = sh.name()
@@ -271,14 +271,14 @@ test "t5b_shape_from_name_roundtrip" {
     }
   }
   // 大小写不敏感（契约：ASCII 折叠）
-  if Shape::from_name("SQUARE") != Shape::Square {
+  if Shape::from_name("SQUARE") != Square {
     fail("t5b: Shape::from_name 应大小写不敏感（SQUARE）")
   }
-  if Shape::from_name("DiAmOnD") != Shape::Diamond {
+  if Shape::from_name("DiAmOnD") != Diamond {
     fail("t5b: Shape::from_name 应大小写不敏感（DiAmOnD）")
   }
   // 未知名回退契约：回退 Square（对齐参考 From<String> for Shape）
-  if Shape::from_name("not-a-shape") != Shape::Square {
+  if Shape::from_name("not-a-shape") != Square {
     fail("t5b: Shape::from_name 未知名应回退 Square")
   }
 }
