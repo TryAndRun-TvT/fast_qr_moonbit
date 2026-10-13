@@ -12,6 +12,6 @@ import {
   "moonbitlang/core/string",
 }
 
-// 启用 `unnecessary_annotation`(0073)：见 docs/项目汇总文档.md §3.5.5（0073 分层判据）。
+// 启用 `unnecessary_annotation`(0073)：见 docs/项目汇总文档.md §3.5.5（0073 判据与全仓归零）。
 
 warnings = "+73"

@@ -100,7 +100,7 @@
 ```bash
 export PATH="$HOME/.moon/bin:$PATH"
 moon fmt && moon info && moon check --deny-warn && moon test
-bash scripts/warn0073.sh   # 0073 生产面零命中（含负向自检）——见 docs/项目汇总文档.md §3.5.5
+bash scripts/warn0073.sh   # 0073 全仓零命中（含负向自检）——见 docs/项目汇总文档.md §3.5.5
 # 后端回归（release，显式构建 lib 与 cmd/main；两个受支持后端都要过；js 已移除）
 for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/main --target $t --release; moon test --target $t; done
 ```
