@@ -82,9 +82,11 @@
 
 ### 3. 后端与构建
 
-- 模块声明 `supported_targets = "+wasm-gc"`（**`js` 与 `wasm`(WASI) 均已按项目决策移除**），
+- 模块声明 `supported_targets = "+wasm-gc +wasm"`（**`js` 已按项目决策移除**），
   默认 `preferred_target = "wasm-gc"`。
-- 主推并**只支持 `wasm-gc`**（实测体积更小、计算微基准更快、宿主接入成本最低）。
+- **主推 `wasm-gc`**（实测体积更小 22%、宿主调用面三档更快），
+  **`wasm`(WASI) 为并列支持的备选**（宿主面更宽：标准 `wasi_snapshot_preview1`，不要求 GC 提案）。
+  两者语义逐点相同，成对数据与选型结论见 `docs/项目汇总文档.md` §8.5/§8.6。
 - 构建需显式指定包与后端：`moon build cmd/main --target wasm-gc --release`
   （模块根无包，构建需显式给包名）。
 - **`native` 后端需系统 C 编译器**（`cc` / `gcc` / `clang`）。当前环境缺失，
@@ -98,8 +100,8 @@
 ```bash
 export PATH="$HOME/.moon/bin:$PATH"
 moon fmt && moon info && moon check --deny-warn && moon test
-# 后端回归（release，显式构建 lib 与 cmd/main；js、wasm(WASI) 已移除，仅 wasm-gc）
-for t in wasm-gc; do moon build lib --target $t --release; moon build cmd/main --target $t --release; moon test --target $t; done
+# 后端回归（release，显式构建 lib 与 cmd/main；两个受支持后端都要过；js 已移除）
+for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/main --target $t --release; moon test --target $t; done
 ```
 
 > **README 也是被测试的代码**：`README.md` 的 `mbt check` 代码块是**文档测试**

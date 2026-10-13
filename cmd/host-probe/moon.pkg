@@ -39,5 +39,9 @@ options(
       "use-js-builtin-string": true,
       "imported-string-constants": "_",
     },
+    "wasm": {
+      "exports": [ "qr_generate", "qr_checksum" ],
+      "export-memory-name": "memory",
+    },
   },
 )

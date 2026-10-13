@@ -11,7 +11,7 @@
 [![license](https://cnb.cool/svg/badge/license?message=Apache-2.0&color=green)](./LICENSE)
 
 **项目状态**：功能对齐收口（M0–M3 里程碑 ✅），`moon test` 全绿（含快照与 README 文档测试），
-仅 `wasm-gc` 后端回归通过。**文档已全部合并为一份**
+**两个后端（`wasm-gc` 主推 / `wasm`(WASI) 备选）回归均通过**。**文档已全部合并为一份**
 → [docs/项目汇总文档.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
 
 <img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/qr-example.svg" alt="由 fast_qr_moonbit 生成的二维码：内容 https://example.com/" width="220" height="220">
@@ -21,7 +21,7 @@
 
 | | |
 |---|---|
-| **语言** | [MoonBit](https://www.moonbitlang.cn/)（**仅 `wasm-gc`**） |
+| **语言** | [MoonBit](https://www.moonbitlang.cn/)（`wasm-gc` 主推 · `wasm`(WASI) 备选） |
 | **标准** | ISO/IEC 18004 二维码（版本 V01–V40，ECL L/M/Q/H，8 掩码评分择优） |
 | **许可** | [Apache-2.0](LICENSE) |
 | **参考** | Rust [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr) 移植 |
@@ -55,7 +55,7 @@
 - **标准合规**：ISO/IEC 18004 —— 版本 V01–V40、四种纠错级别、三模式自动编码
   （Numeric / Alphanumeric / Byte）+ 自动回退、8 种掩码评分择优。
 - **与参考逐字节一致**：矩阵与 fast_qr v0.14.0 在基准锚点上 sha256 零差异，可被第三方解码器读回原文。
-- **单后端产物**：仅 `wasm-gc`（体积小、性能好；宿主需支持 GC 提案）。
+- **默认后端 `wasm-gc`**（体积小、三档调用均快），**并列支持 `wasm`(WASI)**——宿主无 GC 提案时的备选。
 - **两用接口**：过程式 `QRCode::build` 编排入口 + 链式 `QRBuilder` 便捷构造器。
 - **多样输出**：终端字符画（`to_str`/`print`）与 SVG 字符串（`SvgBuilder`，6 种模块形状）。
 
@@ -73,13 +73,17 @@
 
 - **编码模式**仅支持 Numeric / Alphanumeric / Byte；**Kanji 模式不支持**（与参考 fast_qr 一致）。
 - 输入按 **ASCII 字节** 处理：`from_string` 逐 `Char` 取低字节，非 ASCII 多字节字符**不做编码转换**。
-- **仅支持 `wasm-gc`**：`moon.mod` 声明 `supported_targets = "+wasm-gc"`，下游 `native`/JS 消费者
-  会被构建系统**直接拒绝**（实测 `does not support target backend 'native'`）。库本身是纯 MoonBit，
-  此为**有意的分发范围收缩**；`native` 另需系统 C 编译器（当前构建镜像未装）。
-- **宿主需支持 wasm-gc（GC 提案）**：如 Node ≥ 22 / V8、启用 GC 的 wasmtime。CLI `println` 依赖
-  `spectest.print_char` 导入（非标准 WASI）。`wasm`(WASI) 通用兜底已移除，宿主接入面相应变窄。
-- **`wasm-gc` 在 V03 小矩阵上比 `wasm`(WASI) 慢 ≈8%**（实测交叉点：V10/V40 反而快 −18%/−25%）；
-  属已量化的**已知代价**，见 [汇总文档 §8.5](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+- **支持 `wasm-gc`（主推）+ `wasm`(WASI)（备选）**：`moon.mod` 声明
+  `supported_targets = "+wasm-gc +wasm"`；下游 `native`/JS 消费者会被构建系统**直接拒绝**
+  （实测 `does not support target backend 'native'`）。`native` 另需系统 C 编译器（当前构建镜像未装）。
+- **`wasm-gc` 分发形态要求宿主支持 GC 提案**：如 Node ≥ 22 / V8、启用 GC 的 wasmtime；
+  传字符串还需 `js-string` builtins。CLI `println` 依赖 `spectest.print_char`（非标准导入）。
+  **故保留 `wasm`(WASI) 作备选**：标准 `wasi_snapshot_preview1`、不要求 GC 提案，
+  代价是体积 ≈+28%、宿主传参需自建 UTF-16LE 缓冲区。
+- **两后端的语义完全相同**（三基准点校验和逐点一致），差异集中在**体积**；
+  性能差在有量级差异：`wasm-gc` 宿主调用面三档均快（V03/V10/V40 = 0.89/0.76/0.68），
+  仅 CLI 面 V03 在 Node 上略慢（换 `moonrun` 即反超）——
+  见 [汇总文档 §8.5/§8.6](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
 - `QRCode::get/set` **无边界检查**（与参考一致，换取零开销）。
 
 ---
@@ -150,12 +154,13 @@ export PATH="$HOME/.moon/bin:$PATH"
 模块根不设实现包（core 式布局）：库包在 `lib/`，CLI 在 `cmd/main/`，构建需显式给包名。
 
 ```bash
-moon build lib                    # 编译库包
-moon build cmd/main --release     # 编译 CLI（唯一后端 wasm-gc）
+moon build lib                    # 编译库包（默认后端 wasm-gc）
+moon build lib --target wasm      # 另一受支持后端：wasm(WASI)
+moon build cmd/main --release     # 编译 CLI
 moon run   cmd/main               # 运行 CLI 演示（终端字符画 + SVG）
-moon test                         # 运行单元/快照/文档测试
+moon test                         # 运行单元/快照/文档测试（两后端均通过）
 
-bash scripts/bench-backend-ab.sh  # 后端 A/B：wasm-gc vs wasm(WASI)（同源码，体积+性能）
+bash scripts/bench-backend-ab.sh  # 后端 A/B：wasm-gc vs wasm(WASI)（同源码，体积+两条性能口径）
 ```
 
 提交前**必须**跑一次本地一键门禁（**没有 push CI**，2026-09-14 移除）：
@@ -180,8 +185,11 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 - **体积 vs fast_qr**：库对库对称锚点 **≈0.65×**（本仓库更小）；差距大头是**运行时地板**，非 QR 实现。
   复跑 `bash scripts/bench-size.sh`（口径 = `cmd/qr-min` 纯库调用探针）。
 - **后端 A/B（本仓库自身）**：同一份源码编成 `wasm-gc` vs `wasm`(WASI)——
-  **`wasm-gc` 体积 −22%**（`-Oz` 库口径 ≈0.78×，运行时地板 263 B vs 2,106 B）；
-  性能 **V40H −25% / V10H −18%**，但 **V03H +8%**（小矩阵劣势）。
+  两者**语义逐点相同**（三基准点校验和 41/81/230 一致），差异主要在**体积**：
+  **`wasm-gc` −22%**（`-Oz` 库口径 29,678 vs 37,928 B；运行时地板 263 B vs 2,106 B）。
+  性能：**宿主调用面**（主口径）`wasm-gc` 三档均快 **0.89 / 0.76 / 0.68**；
+  **CLI 面** V40/V10 快 −25%/−15%，V03 在 Node 上 +4%~+9%（**换 `moonrun` 反超为 0.80**，
+  故属 V8 专属现象而非后端性质）。
   复跑 `bash scripts/bench-backend-ab.sh`（同进程两后端交替、成对比值）。
 - **优化状态**：已落地 P0 掩码特化 + P2 评分去闭包/列缓冲 + P2b + **矩阵介质去 `Array` 间接
   （`FixedArray[Int]`，V40 宿主 ≈−15%、体积 ≈−6%）**；已否决「字节窄化加速」（真杠杆是**去二层间接**，不是窄到 byte）。

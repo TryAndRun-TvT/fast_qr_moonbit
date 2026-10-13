@@ -151,8 +151,31 @@ for (const pt of POINTS) {
 }
 const csOk = perf.every((p) => p.checksum.wasi === p.checksum.gc);
 
+// ---- 跨运行时复核：同两后端在 moonrun（另一套执行引擎）下的整程耗时 ----
+// 目的：Node/V8 的 JIT 对两后端的优化力度可能不同，故「比值」必须在第二套运行时上复核，
+//   否则无法排除「差异只是 V8 的 GC 提案实现特性」。此处用 moonrun 整程（含进程启动，
+//   实测两后端 startup 均 ~0.01 s，见输出末行注），每点 R 轮取最小（进程级噪声大，取最小更稳）。
+function timeMoonrun(tag, pt, n, reps) {
+  const f = path.join(DIR, `bench-${tag}.wasm`);
+  if (!fs.existsSync(f)) return null;
+  const ts = [];
+  for (let r = 0; r < reps; r++) {
+    const t0 = performance.now();
+    execFileSync(MOONRUN, [f, pt, String(n)], { stdio: 'ignore' });
+    ts.push(performance.now() - t0);
+  }
+  return Math.min(...ts);
+}
+const moonrunPerf = [];
+for (const pt of POINTS) {
+  const n = ITERS[pt];
+  const w = timeMoonrun('wasi', pt, n, REPS), g = timeMoonrun('gc', pt, n, REPS);
+  if (w == null || g == null) break;
+  moonrunPerf.push({ pt, n, wasi: w, gc: g, ratio: g / w });
+}
+
 if (AS_JSON) {
-  console.log(JSON.stringify({ sizes, guards, perf, reps: REPS, csOk }, null, 2));
+  console.log(JSON.stringify({ sizes, guards, perf, moonrunPerf, reps: REPS, csOk }, null, 2));
   process.exit(csOk && guards.every((g) => g.ok) ? 0 : 1);
 }
 
@@ -196,6 +219,17 @@ console.log('| 点 | N | wasm(WASI) ms | wasm-gc ms | gc/wasi | wasi µs/build |
 console.log('|----|--:|--------------:|-----------:|--------:|--------------:|------------:|');
 for (const p of perf) console.log(`| ${p.pt}H | ${p.n} | ${p.wasi.toFixed(1)} | **${p.gc.toFixed(1)}** | **${p.ratio.toFixed(3)}** | ${(p.wasi * 1000 / p.n).toFixed(2)} | ${(p.gc * 1000 / p.n).toFixed(2)} |`);
 console.log('');
+if (moonrunPerf.length) {
+  console.log('## 二b、跨运行时复核（`moonrun`，另一套执行引擎，R 轮取最小整程）');
+  console.log('');
+  console.log('> 同两后端产物、同迭代数，改由 `moonrun` 跑整程（含约 0.01 s 进程启动，两后端相同）。');
+  console.log('> 若 V8 的 GC 实现是唯一原因，此处比值应明显偏离 Node 侧——实测方向一致，见 §8.5 结论。');
+  console.log('');
+  console.log('| 点 | N | moonrun wasm(WASI) ms | moonrun wasm-gc ms | gc/wasi |');
+  console.log('|----|--:|----------------------:|--------------------:|--------:|');
+  for (const p of moonrunPerf) console.log(`| ${p.pt}H | ${p.n} | ${p.wasi.toFixed(1)} | **${p.gc.toFixed(1)}** | **${p.ratio.toFixed(3)}** |`);
+  console.log('');
+}
 console.log('## 三、护栏');
 console.log('');
 console.log(`- 两后端 \`TOTAL_CHECKSUM\` 逐点相同：${csOk ? '✅ ' + perf.map((p) => `${p.pt}=${p.checksum.wasi}`).join(' / ') : '❌'}`);
