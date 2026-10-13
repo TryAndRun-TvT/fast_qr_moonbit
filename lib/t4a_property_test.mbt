@@ -51,21 +51,8 @@ fn random_bytes(rng : Lcg, n : Int32) -> Array[Byte] {
 /// 且三个 finder 外角类型号恒为 finder（1）、dark module 类型号恒为 dark（6）。
 test "t4a1_size_and_finder_invariant" {
   let rng = Lcg::new(20260913)
-  let vl : Array[@lib.Version] = [
-    @lib.Version::V01,
-    @lib.Version::V02,
-    @lib.Version::V05,
-    @lib.Version::V10,
-    @lib.Version::V14,
-    @lib.Version::V26,
-    @lib.Version::V40,
-  ]
-  let el : Array[@lib.ECL] = [
-    @lib.ECL::L,
-    @lib.ECL::M,
-    @lib.ECL::Q,
-    @lib.ECL::H,
-  ]
+  let vl : Array[@lib.Version] = [V01, V02, V05, V10, V14, V26, V40]
+  let el : Array[@lib.ECL] = [L, M, Q, H]
   let mut trial = 0
   let mut ok = 0
   while trial < 200 {
@@ -132,22 +119,17 @@ test "t4a2_masks_distinct" {
   let input = bstr("property-mask-distinct")
   let mats : Array[Array[@lib.Module]] = []
   let masks : Array[@lib.Mask] = [
-    @lib.Mask::Checkerboard,
-    @lib.Mask::HorizontalLines,
-    @lib.Mask::VerticalLines,
-    @lib.Mask::DiagonalLines,
-    @lib.Mask::LargeCheckerboard,
-    @lib.Mask::Fields,
-    @lib.Mask::Diamonds,
-    @lib.Mask::Meadow,
+    Checkerboard,
+    HorizontalLines,
+    VerticalLines,
+    DiagonalLines,
+    LargeCheckerboard,
+    Fields,
+    Diamonds,
+    Meadow,
   ]
   for m in masks {
-    match
-      @lib.QRBuilder::new(input)
-      .ecl(@lib.ECL::L)
-      .version(@lib.Version::V05)
-      .mask(m)
-      .build() {
+    match @lib.QRBuilder::new(input).ecl(L).version(V05).mask(m).build() {
       Ok(qr) => mats.push(qr.data())
       Err(_) => fail("t4a2: build failed for mask=" + m.to_int().to_string())
     }
@@ -176,24 +158,9 @@ test "t4a2_masks_distinct" {
 /// 属性 ③：QRBuilder 链式 == QRCode::build，在随机 (ecl, version, mask) 参数下恒等。
 test "t4a3_builder_equals_build" {
   let rng = Lcg::new(777)
-  let vl : Array[@lib.Version] = [
-    @lib.Version::V01,
-    @lib.Version::V05,
-    @lib.Version::V10,
-    @lib.Version::V40,
-  ]
-  let el : Array[@lib.ECL] = [
-    @lib.ECL::L,
-    @lib.ECL::M,
-    @lib.ECL::Q,
-    @lib.ECL::H,
-  ]
-  let ml : Array[@lib.Mask] = [
-    @lib.Mask::Checkerboard,
-    @lib.Mask::VerticalLines,
-    @lib.Mask::Fields,
-    @lib.Mask::Meadow,
-  ]
+  let vl : Array[@lib.Version] = [V01, V05, V10, V40]
+  let el : Array[@lib.ECL] = [L, M, Q, H]
+  let ml : Array[@lib.Mask] = [Checkerboard, VerticalLines, Fields, Meadow]
   let mut trial = 0
   while trial < 100 {
     let ver = vl[rng.below(4)]
@@ -228,11 +195,7 @@ test "t4a3_builder_equals_build" {
 test "t4a4_immutable_no_alias" {
   let rng = Lcg::new(4242)
   let input = bstr("immutability")
-  match
-    @lib.QRBuilder::new(input)
-    .ecl(@lib.ECL::M)
-    .version(@lib.Version::V05)
-    .build() {
+  match @lib.QRBuilder::new(input).ecl(M).version(V05).build() {
     Ok(qr) => {
       let before = qr.data()
       let mut trial = 0

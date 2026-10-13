@@ -119,12 +119,12 @@ test "readme_quick_start" {
       // V02 → 边长 4*2+17 = 25；访问器返回 Option（手搓 QRCode 无元数据）
       assert_eq(q.size(), 25)
       assert_eq(q.version().unwrap().width(), q.size())
-      assert_eq(q.ecl().unwrap(), @lib.ECL::Q)
+      assert_eq(q.ecl().unwrap(), Q)
       assert_true(q.to_str().length() > 0)
       let svg = @lib.SvgBuilder::default()
         .module_color("#0000ff")
         .background_color("#ffffff")
-        .shape(@lib.Shape::RoundedSquare)
+        .shape(RoundedSquare)
         .to_str(q)
       assert_true(svg.has_prefix("<svg"))
     }

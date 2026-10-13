@@ -62,10 +62,10 @@ test "s7_term_t1_v01" {
   let qr = match
     @lib.QRCode::build(
       hi_input(),
-      Some(@lib.Mode::Byte),
-      Some(@lib.ECL::L),
-      Some(@lib.Version::V01),
-      Some(@lib.Mask::Checkerboard),
+      Some(Byte),
+      Some(L),
+      Some(V01),
+      Some(Checkerboard),
     ) {
     Ok(q) => q
     Err(_) => abort("t1 build")
@@ -82,10 +82,10 @@ test "s7_term_t2_v05" {
   let qr = match
     @lib.QRCode::build(
       hello_input(),
-      Some(@lib.Mode::Byte),
-      Some(@lib.ECL::L),
-      Some(@lib.Version::V05),
-      Some(@lib.Mask::DiagonalLines),
+      Some(Byte),
+      Some(L),
+      Some(V05),
+      Some(DiagonalLines),
     ) {
     Ok(q) => q
     Err(_) => abort("t2 build")
@@ -112,10 +112,10 @@ test "s7_term_delegate_guard" {
   let qr = match
     @lib.QRCode::build(
       hi_input(),
-      Some(@lib.Mode::Byte),
-      Some(@lib.ECL::L),
-      Some(@lib.Version::V01),
-      Some(@lib.Mask::Checkerboard),
+      Some(Byte),
+      Some(L),
+      Some(V01),
+      Some(Checkerboard),
     ) {
     Ok(q) => q
     Err(_) => abort("delegate build")
