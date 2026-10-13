@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# 后端回归：仅 wasm-gc（本仓库唯一保留的后端）。
+# 后端回归：两个受支持后端（wasm-gc 主推 + wasm(WASI) 备选）。
 #
 # 【后端角色约定】：
-#   - **wasm-gc = 主推/默认后端**（`moon.mod` 的 `preferred_target`，实际分发形态）→ 对外对比口径。
-# 说明：js 与 wasm(WASI) 后端均已按项目决策移除，仅保留 wasm-gc。
+#   - **wasm-gc = 主推/默认后端**（`moon.mod` 的 `preferred_target`，实际分发形态）→ 对外对比口径；
+#   - **wasm(WASI) = 并列支持的备选**（宿主无 GC 提案时的落点）。
+# 说明：js 后端已按项目决策移除；ISSIE #95 起 wasm 回到 supported_targets。
+# 本脚本对**两个后端都要过**——这正是「后端只是表示差异、不改语义」的回归手段。
 # 注意：不要加 native 阶段 —— 需系统 C 编译器，本镜像未安装。
 # 模块根无包（方案 3 布局），构建需显式指定包：lib（库）+ cmd/main（CLI）+ cmd/qr-min（S9i 体积探针）。
 #
@@ -18,7 +20,7 @@ export PATH="$HOME/.moon/bin:$PATH"
 EXPECT_QR_MIN_CHECKSUM=283   # cmd/qr-min 三基准点单次 build 校验总量（跨优化档恒定）
 EXPECT_BENCH_TOTAL=123       # cmd/bench 单点 V03 3 次迭代的 TOTAL_CHECKSUM（同上）
 
-for t in wasm-gc; do
+for t in wasm-gc wasm; do
   echo "=== target: $t ==="
   moon build lib --target "$t" --release
   moon build cmd/main --target "$t" --release
