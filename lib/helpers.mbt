@@ -26,7 +26,7 @@ const S7_BOTTOM : Char = '▄'
 
 ///|
 /// 把一行 `Module` 序列化成语义布尔数组（true=DARK），供打印/四态映射复用。
-fn s7_row_values(qr : QRCode, row : Int, size : Int) -> Array[Bool] {
+fn s7_row_values(qr : QRCode, row : Int32, size : Int32) -> Array[Bool] {
   let arr = Array::make(size, false)
   let mut c = 0
   while c < size {
@@ -42,7 +42,7 @@ fn s7_row_values(qr : QRCode, row : Int, size : Int) -> Array[Bool] {
 fn s7_print_line(
   above : Array[Bool],
   below : Array[Bool],
-  size : Int,
+  size : Int32,
 ) -> String {
   let sb = StringBuilder()
   let mut i = 0

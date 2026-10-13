@@ -11,7 +11,7 @@
 /// 「字符数」（Numeric 数字个数 / Alphanumeric 字符数 / Byte 字节数）。
 /// 数据与源码 Version::get 的分段阈值上限一致（源码 480 段 → 本表 3×4×40）。
 /// 维度顺序：mode 序号(Numeric/Alphanumeric/Byte) → ecl 序号(L/M/Q/H) → version 序号(V01..V40)。
-let capacity_table : ReadOnlyArray[ReadOnlyArray[ReadOnlyArray[Int]]] = [
+let capacity_table : ReadOnlyArray[ReadOnlyArray[ReadOnlyArray[Int32]]] = [
   [ // mode 0 = Numeric
     [ // ecl 0 = L
       41, 77, 127, 187, 255, 322, 370, 461, 552, 652, 772, 883, 1022, 1101, 1250,
@@ -85,7 +85,7 @@ let capacity_table : ReadOnlyArray[ReadOnlyArray[ReadOnlyArray[Int]]] = [
 /// 40 项。供 CompactQR::from_version 定编码缓冲初始容量（先写数据段、尾部接纠错，
 /// 故上界须覆盖含纠错的全部码字）。注：它**不是**某 (版本,ECL) 下的数据字节上限
 /// （那应查 capacity_table/data_codewords）。
-let max_bytes_table : ReadOnlyArray[Int] = [
+let max_bytes_table : ReadOnlyArray[Int32] = [
   26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655, 733, 815,
   901, 991, 1085, 1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185, 2323,
   2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706,
@@ -94,7 +94,7 @@ let max_bytes_table : ReadOnlyArray[Int] = [
 ///|
 /// data_codewords[ecl][version] = 数据码字数（纠错区起点 start_error_idx）。
 /// reedsolomon.structure 依赖（实现记录 §3.3/§4.1）。
-let data_codewords_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
+let data_codewords_table : ReadOnlyArray[ReadOnlyArray[Int32]] = [
   [ // ecl 0 = L
     19, 34, 55, 80, 108, 136, 156, 194, 232, 274, 324, 370, 428, 461, 523, 589, 647,
     721, 795, 861, 932, 1006, 1094, 1174, 1276, 1370, 1468, 1531, 1631, 1735, 1843,
@@ -119,7 +119,7 @@ let data_codewords_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
 
 ///|
 /// version_information[version]：版本信息字（V7 及以上非零；V1-V6 为 0）。
-let information_table : ReadOnlyArray[Int] = [
+let information_table : ReadOnlyArray[Int32] = [
   0, 0, 0, 0, 0, 0, 31892, 34236, 39577, 42195, 48118, 51042, 55367, 58893, 63784,
   68472, 70749, 76311, 79154, 84390, 87683, 92361, 96236, 102084, 102881, 110507,
   110734, 117786, 119615, 126325, 127568, 133589, 136944, 141498, 145311, 150283,
@@ -128,14 +128,14 @@ let information_table : ReadOnlyArray[Int] = [
 
 ///|
 /// missing_bits[version]：末端缺失填充比特数（四档 0/3/4/7）。
-let missing_bits_table : ReadOnlyArray[Int] = [
+let missing_bits_table : ReadOnlyArray[Int32] = [
   0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]
 
 ///|
 /// alignment_grid[version]：对齐图案坐标（V1 为空；随版本增长最多 7 点，首点固定 6）。
-let alignment_grid_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
+let alignment_grid_table : ReadOnlyArray[ReadOnlyArray[Int32]] = [
   [], // V01
   [6, 18], // V02
   [6, 22], // V03
@@ -181,7 +181,11 @@ let alignment_grid_table : ReadOnlyArray[ReadOnlyArray[Int]] = [
 ///|
 /// 单 (版本, ecl, mode) 容量上限。mode_idx 0/1/2；ecl_idx 0/1/2/3；version_idx 0..=39。
 /// 越界回退：mode>=3→0，ecl>=4→H(3)，version>=40→V40。
-pub fn capacity_bytes(mode_idx : Int, ecl_idx : Int, version_idx : Int) -> Int {
+pub fn capacity_bytes(
+  mode_idx : Int32,
+  ecl_idx : Int32,
+  version_idx : Int32,
+) -> Int32 {
   let m = if mode_idx < 0 || mode_idx > 2 { 0 } else { mode_idx }
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
   let v = if version_idx < 0 || version_idx > 39 { 39 } else { version_idx }
@@ -191,7 +195,7 @@ pub fn capacity_bytes(mode_idx : Int, ecl_idx : Int, version_idx : Int) -> Int {
 ///|
 /// 给定 (mode, ecl) 与字符数 len，返回可容纳的最小版本序号（0..=39）；
 /// len 超出 V40 容量时返回 -1（等价源码 Version::get 返回 None）。
-pub fn version_for(mode_idx : Int, ecl_idx : Int, len : Int) -> Int {
+pub fn version_for(mode_idx : Int32, ecl_idx : Int32, len : Int32) -> Int32 {
   let m = if mode_idx < 0 || mode_idx > 2 { 0 } else { mode_idx }
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
   if len < 0 {
@@ -209,7 +213,7 @@ pub fn version_for(mode_idx : Int, ecl_idx : Int, len : Int) -> Int {
 
 ///|
 /// 每版本码字位置总字节容量（= 数据码字 + 纠错码字合计；V1=26、V40=3706）。
-pub fn max_bytes(version_idx : Int) -> Int {
+pub fn max_bytes(version_idx : Int32) -> Int32 {
   max_bytes_table[if version_idx < 0 || version_idx > 39 {
     39
   } else {
@@ -219,7 +223,7 @@ pub fn max_bytes(version_idx : Int) -> Int {
 
 ///|
 /// 数据码字数 data_codewords(ecl_idx, version_idx)。
-pub fn data_codewords(ecl_idx : Int, version_idx : Int) -> Int {
+pub fn data_codewords(ecl_idx : Int32, version_idx : Int32) -> Int32 {
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
   data_codewords_table[e][if version_idx < 0 || version_idx > 39 {
     39
@@ -230,13 +234,13 @@ pub fn data_codewords(ecl_idx : Int, version_idx : Int) -> Int {
 
 ///|
 /// 数据比特数 = data_codewords × 8（encode 容量判定 / 填终止符用）。
-pub fn data_bits(ecl_idx : Int, version_idx : Int) -> Int {
+pub fn data_bits(ecl_idx : Int32, version_idx : Int32) -> Int32 {
   data_codewords(ecl_idx, version_idx) * 8
 }
 
 ///|
 /// 版本信息字（V7+ 非零；V1-V6 为 0）。供 S5 写版本信息区。
-pub fn information(version_idx : Int) -> Int {
+pub fn information(version_idx : Int32) -> Int32 {
   information_table[if version_idx < 0 || version_idx > 39 {
     39
   } else {
@@ -247,7 +251,7 @@ pub fn information(version_idx : Int) -> Int {
 ///|
 /// 对齐图案坐标（每版本一行，首坐标固定 6）。供 S4 放置对齐图案。
 /// 返回只读视图（表本身即 ReadOnlyArray，无需拷贝）。
-pub fn alignment_grid(version_idx : Int) -> ReadOnlyArray[Int] {
+pub fn alignment_grid(version_idx : Int32) -> ReadOnlyArray[Int32] {
   alignment_grid_table[if version_idx < 0 || version_idx > 39 {
     39
   } else {
@@ -257,7 +261,7 @@ pub fn alignment_grid(version_idx : Int) -> ReadOnlyArray[Int] {
 
 ///|
 /// 末端缺失填充比特数（0/3/4/7 四档）。
-pub fn missing_bits(version_idx : Int) -> Int {
+pub fn missing_bits(version_idx : Int32) -> Int32 {
   missing_bits_table[if version_idx < 0 || version_idx > 39 {
     39
   } else {
@@ -280,10 +284,10 @@ pub fn missing_bits(version_idx : Int) -> Int {
 /// 故 41 位 Numeric（V01-L 规范上限）在 151 ≤ 152 位下合法，与容量表一致。
 /// 实测：与参考 fast_qr v0.14.0（钉版 `53e8c99`）在 19680 + 64480 组参数上零差异。
 pub fn fits_at_version(
-  mode_idx : Int,
-  ecl_idx : Int,
-  version_idx : Int,
-  len : Int,
+  mode_idx : Int32,
+  ecl_idx : Int32,
+  version_idx : Int32,
+  len : Int32,
 ) -> Bool {
   let m = if mode_idx < 0 || mode_idx > 2 { 0 } else { mode_idx }
   let e = if ecl_idx < 0 || ecl_idx > 3 { 3 } else { ecl_idx }
@@ -316,7 +320,7 @@ pub fn fits_at_version(
 /// 入参为序号：version_idx 0..=39（V01=0..V40=39）、mode_idx 0/1/2。
 /// 越界回退：version_idx 超界按最近端点，mode_idx 超 2 按 Byte——与 internal 其余表一致，
 /// 仅作统一护栏（受控调用方 encode 保证合法）。
-pub fn cci_bits(version_idx : Int, mode_idx : Int) -> Int {
+pub fn cci_bits(version_idx : Int32, mode_idx : Int32) -> Int32 {
   let v = if version_idx < 0 {
     0
   } else if version_idx > 39 {

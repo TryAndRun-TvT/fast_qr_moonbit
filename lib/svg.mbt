@@ -10,7 +10,7 @@
 /// 单个模块的 SVG path 片段。`y`/`x` 为**加过 margin 的坐标**（= row+margin / col+margin），
 /// 逐字符对齐参考 `src/convert/mod.rs` `Shape::square/circle/...`。
 /// rounded_square 的额外描边不在此处，由 `to_str` 的 path 收尾特判补充。
-fn svg_shape_path(shape : Shape, y : Int, x : Int) -> String {
+fn svg_shape_path(shape : Shape, y : Int32, x : Int32) -> String {
   match shape {
     Square => "M" + x.to_string() + "," + y.to_string() + "h1v1h-1"
     Circle =>
@@ -44,7 +44,7 @@ fn svg_shape_path(shape : Shape, y : Int, x : Int) -> String {
 /// SVG 构造器（builder 模式，值语义）。持边距、背景/模块色、形状数组。
 pub(all) struct SvgBuilder {
   /// 外边距（模块数），默认 4
-  margin : Int
+  margin : Int32
   /// 背景色（hex 字符串），默认 `#ffffff`
   background_color : String
   /// 模块填充色（hex 字符串），默认 `#000000`
@@ -66,7 +66,7 @@ pub fn SvgBuilder::default() -> SvgBuilder {
 
 ///|
 /// 设置外边距（不可变式：返回新 `SvgBuilder`）。
-pub fn SvgBuilder::margin(self : SvgBuilder, m : Int) -> SvgBuilder {
+pub fn SvgBuilder::margin(self : SvgBuilder, m : Int32) -> SvgBuilder {
   SvgBuilder::{
     margin: m,
     background_color: self.background_color,
@@ -122,7 +122,7 @@ pub fn SvgBuilder::shape(self : SvgBuilder, s : Shape) -> SvgBuilder {
 fn svg_render_path(
   shape : Shape,
   qr : QRCode,
-  margin : Int,
+  margin : Int32,
   color : String,
 ) -> String {
   let n = qr.size()

@@ -80,8 +80,8 @@ test "place_on_matrix_data: 读回位序与喂入码字一致" {
 
 ///|
 /// 右列序列：`(0..6)∪(7..size)` 逆序后隔项取一（最右偶列起、跳第 6 列）。
-fn build_right_cols(size : Int) -> FixedArray[Int] {
-  let out : Array[Int] = []
+fn build_right_cols(size : Int32) -> FixedArray[Int32] {
+  let out : Array[Int32] = []
   let mut c = size - 1
   while c >= 0 {
     if c != 6 {
@@ -95,13 +95,13 @@ fn build_right_cols(size : Int) -> FixedArray[Int] {
 ///|
 /// 读回单格并比对；不符则经 fail 中止（需在 test 体内可达的辅助，故用 abort 语义）。
 fn check_one(
-  m : FixedArray[Int],
-  size : Int,
-  y : Int,
-  x : Int,
-  idx : Int,
+  m : FixedArray[Int32],
+  size : Int32,
+  y : Int32,
+  x : Int32,
+  idx : Int32,
   feed : Array[Byte],
-) -> Int {
+) -> Int32 {
   if x < 0 || x >= size {
     return idx
   }

@@ -14,15 +14,15 @@
 
 ///|
 /// N3 两个目标 11 位窗口（行首/尾各 4 浅色补齐）：浅色在前的 finder 类图案。
-let pattern_light_before : Int = 0b00001011101
+let pattern_light_before : Int32 = 0b00001011101
 
 ///|
 /// 浅色在后的 finder 类图案（行尾 4 浅色补齐后命中）。
-let pattern_light_after : Int = 0b10111010000
+let pattern_light_after : Int32 = 0b10111010000
 
 ///|
 /// 11 位窗口掩码（截断移位溢出）。
-let pattern_window_mask : Int = 0b11111111111
+let pattern_window_mask : Int32 = 0b11111111111
 
 ///|
 /// 对一段逻辑行（行=连续切片；列=跳跃访问）做 N1 运行结算 + N3 图案窗口扫描。
@@ -33,7 +33,7 @@ let pattern_window_mask : Int = 0b11111111111
 /// `test_line_pattern` 使用——正属 S11 §3.2 同类的「双份实现漂移风险」。改为把
 /// `get` 回调物化到临时连续缓冲后**直接复用 `line_scan_buf`**，既消副本又使
 /// 白盒断言测的**就是**生产算法（不再 `actual == actual` 的同源问题）。
-fn line_score(get : (Int) -> Int, len : Int) -> (Int, Int) {
+fn line_score(get : (Int32) -> Int32, len : Int32) -> (Int32, Int32) {
   let buf = FixedArray::make(len, 0)
   let mut i = 0
   while i < len {
@@ -50,16 +50,16 @@ fn line_score(get : (Int) -> Int, len : Int) -> (Int, Int) {
 /// 复用同一趟（S9n P2b，免去 `score_dark` 的独立全矩阵趟）。
 /// 返回 (pattern_score, run_line_score, dark_count)。
 fn line_scan_buf(
-  buf : FixedArray[Int],
-  off : Int,
-  len : Int,
-) -> (Int, Int, Int) {
+  buf : FixedArray[Int32],
+  off : Int32,
+  len : Int32,
+) -> (Int32, Int32, Int32) {
   let mut patt = 0
   let mut run = 0
   let mut dark = 0
   let mut count = 1
   let mut current = 1 - (buf[off] & 1) // = !line[0].value()：起始与首格相反
-  let mut buffer : Int = 0
+  let mut buffer : Int32 = 0
   let mut i = 0
   while i < len {
     let v = buf[off + i]
@@ -105,7 +105,7 @@ fn line_scan_buf(
 ///|
 /// N1 行运行分 + N3 行图案分 + N4 暗格计数（整矩阵逐行扫描，直接切片，无闭包）。
 /// 返回 (run, patt, dark)；dark 覆盖全矩阵（含功能图案），与 `score_dark` 的计数口径一致。
-fn line_rows(m : FixedArray[Int], size : Int) -> (Int, Int, Int) {
+fn line_rows(m : FixedArray[Int32], size : Int32) -> (Int32, Int32, Int32) {
   let mut run = 0
   let mut patt = 0
   let mut dark = 0
@@ -124,7 +124,7 @@ fn line_rows(m : FixedArray[Int], size : Int) -> (Int, Int, Int) {
 /// N1 列运行分 + N3 列图案分：先把列收集进复用缓冲，再做连续扫描
 /// （对照参考 `score.rs:150-175`，消除 `i*size+col` 跳访与每列闭包）。列评分须在掩码后做。
 /// 暗格计数已在行趟完成，列趟不再重复累计。
-fn line_cols(m : FixedArray[Int], size : Int) -> (Int, Int) {
+fn line_cols(m : FixedArray[Int32], size : Int32) -> (Int32, Int32) {
   let mut run = 0
   let mut patt = 0
   let colbuf = FixedArray::make(size, 0)
@@ -145,19 +145,19 @@ fn line_cols(m : FixedArray[Int], size : Int) -> (Int, Int) {
 
 ///|
 /// 白盒用：对一段逻辑行返回运行分（参考 test_score_line）。仅供 *_wbtest 内部调用。
-pub fn test_line_run(get : (Int) -> Int, len : Int) -> Int {
+pub fn test_line_run(get : (Int32) -> Int32, len : Int32) -> Int32 {
   line_score(get, len).1
 }
 
 ///|
 /// 白盒用：对一段逻辑行返回图案分（参考 test_score_pattern）。
-pub fn test_line_pattern(get : (Int) -> Int, len : Int) -> Int {
+pub fn test_line_pattern(get : (Int32) -> Int32, len : Int32) -> Int32 {
   line_score(get, len).0
 }
 
 ///|
 /// N1 汇总：整矩阵 行运行 + 列运行 分。
-pub fn score_line(m : FixedArray[Int], size : Int) -> Int {
+pub fn score_line(m : FixedArray[Int32], size : Int32) -> Int32 {
   let (rr, _, _) = line_rows(m, size)
   let (cr, _) = line_cols(m, size)
   rr + cr
@@ -165,7 +165,7 @@ pub fn score_line(m : FixedArray[Int], size : Int) -> Int {
 
 ///|
 /// N3 汇总：整矩阵 行 + 列 图案命中 40 分（quiet zone 双侧命中各计）。
-pub fn score_pattern(m : FixedArray[Int], size : Int) -> Int {
+pub fn score_pattern(m : FixedArray[Int32], size : Int32) -> Int32 {
   let (_, rp, _) = line_rows(m, size)
   let (_, cp) = line_cols(m, size)
   rp + cp
@@ -173,7 +173,7 @@ pub fn score_pattern(m : FixedArray[Int], size : Int) -> Int {
 
 ///|
 /// N2 2×2 同色块分（参考 `matrix_score_squares`）。触及非 Data 不计且连续性归零。
-pub fn score_squares(m : FixedArray[Int], size : Int) -> Int {
+pub fn score_squares(m : FixedArray[Int32], size : Int32) -> Int32 {
   let mut square = 0
   let mut i = 0
   while i < size - 1 {
@@ -203,7 +203,7 @@ pub fn score_squares(m : FixedArray[Int], size : Int) -> Int {
 
 ///|
 /// N4 暗模块比例分（参考 `dark_module_score`）：统计暗模块 → 占比 → 查 constants 惩罚表。
-pub fn score_dark(m : FixedArray[Int], size : Int) -> Int {
+pub fn score_dark(m : FixedArray[Int32], size : Int32) -> Int32 {
   let mut dark = 0
   let mut i = 0
   while i < size * size {
@@ -221,7 +221,7 @@ pub fn score_dark(m : FixedArray[Int], size : Int) -> Int {
 /// = N1(行+列运行) + N2(squares) + N3(行+列图案) + N4(dark)。
 /// N4 的暗格计数已并入行趟（S9n P2b），此处不再单独扫全矩阵；
 /// 暗比查表与 `score_dark` 逐位一致（同一 dark 计数 → 同一 percent → 同一分值）。
-pub fn score(m : FixedArray[Int], size : Int) -> Int {
+pub fn score(m : FixedArray[Int32], size : Int32) -> Int32 {
   let (rr, rp, dark) = line_rows(m, size)
   let (cr, cp) = line_cols(m, size)
   let squares = score_squares(m, size)

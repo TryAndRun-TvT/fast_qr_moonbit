@@ -18,14 +18,14 @@
 
 ///|
 /// GF(256) 指数域乘法：`α^a * α^b = α^(a+b)`（指数模 255）。
-fn poly_gf_mul_alpha(a : Int, b : Int) -> Int {
+fn poly_gf_mul_alpha(a : Int32, b : Int32) -> Int32 {
   (a + b) % 255
 }
 
 ///|
 /// α^e 的域值：本原多项式 `0x11D` 的 LFSR 迭代。
 /// 指数域 ↔ 域值往返的独立实现（不读实现内 LOG/ANTILOG 表，避免循环论证）。
-fn poly_exp_value(e : Int) -> Int {
+fn poly_exp_value(e : Int32) -> Int32 {
   let mut x = 1
   let mut i = 0
   while i < e % 255 {
@@ -40,7 +40,7 @@ fn poly_exp_value(e : Int) -> Int {
 
 ///|
 /// 域值 → α 指数（独立线性扫描实现，不依赖实现的 LOG 表）。
-fn poly_log_value(v : Int) -> Int {
+fn poly_log_value(v : Int32) -> Int32 {
   let mut e = 0
   while e < 255 {
     if poly_exp_value(e) == v {
@@ -53,7 +53,7 @@ fn poly_log_value(v : Int) -> Int {
 
 ///|
 /// GF(256) 域值乘法（独立实现）。
-fn poly_mul_value(a : Int, b : Int) -> Int {
+fn poly_mul_value(a : Int32, b : Int32) -> Int32 {
   if a == 0 || b == 0 {
     return 0
   }
@@ -67,12 +67,12 @@ fn poly_mul_value(a : Int, b : Int) -> Int {
 /// 返回长度 d+1 的数组：下标 0 = 降幂首系数指数（恒 0，即 α^0 = 1），
 /// 下标 k = 降幂第 k 个系数的 α 指数。
 /// 推导：迭代乘 `(x - α^i)`；GF(256) 加法为**域值异或**，故经 `exp → value → xor → log` 往返。
-fn poly_ref_derive(degree : Int) -> Array[Int] {
-  let g : Array[Int] = [1]
+fn poly_ref_derive(degree : Int32) -> Array[Int32] {
+  let g : Array[Int32] = [1]
   let mut i = 0
   while i < degree {
     let root = poly_exp_value(i)
-    let next : Array[Int] = []
+    let next : Array[Int32] = []
     let mut k = 0
     while k <= g.length() {
       next.push(0)
@@ -92,7 +92,7 @@ fn poly_ref_derive(degree : Int) -> Array[Int] {
     }
     i += 1
   }
-  let out : Array[Int] = []
+  let out : Array[Int32] = []
   let mut n = 0
   while n < g.length() {
     out.push(if g[n] == 0 { 0 } else { poly_log_value(g[n]) })
@@ -229,7 +229,9 @@ test "t1a_polynomial_spotcheck_4cases" {
 ///
 /// 失败信息含 `degree` + 系数下标（可定位，铁律 4）。
 test "t1a_polynomial_derived_referenced_degrees" {
-  let degrees : Array[Int] = [7, 10, 13, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30]
+  let degrees : Array[Int32] = [
+    7, 10, 13, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30,
+  ]
   for degree in degrees {
     let poly_ref = poly_ref_derive(degree)
     let mut v = 0

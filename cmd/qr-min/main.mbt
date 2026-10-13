@@ -16,7 +16,7 @@
 
 ///|
 /// 三基准点各 build 一次的校验总量（消费每次 Result，防死代码消除；口径同 cmd/bench 单点采样）。
-fn probe_checksum() -> Int {
+fn probe_checksum() -> Int32 {
   let versions : Array[@lib.Version] = [V03, V10, V40]
   let mut checksum = 0
   for ver in versions {

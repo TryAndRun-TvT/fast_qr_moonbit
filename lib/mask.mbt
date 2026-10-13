@@ -29,7 +29,7 @@ pub(all) enum Mask {
 
 ///|
 /// 掩码序号 0..=7。
-pub fn Mask::to_int(self : Mask) -> Int {
+pub fn Mask::to_int(self : Mask) -> Int32 {
   match self {
     Checkerboard => 0
     HorizontalLines => 1
@@ -44,7 +44,7 @@ pub fn Mask::to_int(self : Mask) -> Int {
 
 ///|
 /// 由序号还原掩码；越界回退到 `Meadow`（n°7）。
-pub fn Mask::from_int(i : Int) -> Mask {
+pub fn Mask::from_int(i : Int32) -> Mask {
   match i {
     0 => Checkerboard
     1 => HorizontalLines

@@ -9,13 +9,13 @@
 
 ///|
 /// 造一个全 Data 的 size×size 亮矩阵。
-fn data_light(size : Int) -> FixedArray[Int] {
+fn data_light(size : Int32) -> FixedArray[Int32] {
   FixedArray::make(size * size, pack(0, module_type_data))
 }
 
 ///|
 /// 造一个全 Data 的 size×size 暗矩阵。
-fn data_dark(size : Int) -> FixedArray[Int] {
+fn data_dark(size : Int32) -> FixedArray[Int32] {
   FixedArray::make(size * size, pack(1, module_type_data))
 }
 
@@ -66,7 +66,7 @@ test "score_pattern: 11 位窗口命中类 finder 计 40" {
   let m = data_light(size)
   // 用「行首 4 浅色 + 目标 1011101」的浅后图案也可由行内真实暗亮构成：
   // 这里直接构造 11 位 = 00001011101（暗=1）置于第 0 行。
-  let bits : ReadOnlyArray[Int] = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]
+  let bits : ReadOnlyArray[Int32] = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]
   let mut j = 0
   while j < 11 {
     m[j] = pack(bits[j], module_type_data)
@@ -149,7 +149,7 @@ test "create_auto_qr: 返回最低分掩码且矩阵自洽" {
 /// 真值（5/5/3/3）虽为参考实算，但这里主要锁「阈值不可漂移」。
 test "t2b2_n1_line_boundary_settlement" {
   // 线 1/2：7 连暗 Data → 结算一次（7-2=5）。① 行末结算路径。
-  let l1 : FixedArray[Int] = FixedArray::make(7, pack(1, module_type_data))
+  let l1 : FixedArray[Int32] = FixedArray::make(7, pack(1, module_type_data))
   if test_line_run(fn(i) { l1[i] }, 7) != 5 {
     fail(
       "t2b2: 7 连暗（行末结算）got=" +
@@ -159,7 +159,7 @@ test "t2b2_n1_line_boundary_settlement" {
   }
   // 线 3：EMPT(T) DATA×4 EMPT(T) DATA×5 → 两段各 4/5，仅第二段 5 连计 3。
   // 覆盖「遇非 Data 结算」（②）+「恰好 5 连」（①/② 阈值边界）。
-  let l3 : FixedArray[Int] = [
+  let l3 : FixedArray[Int32] = [
     pack(1, module_type_empty),
     pack(1, module_type_data),
     pack(1, module_type_data),
@@ -182,7 +182,7 @@ test "t2b2_n1_line_boundary_settlement" {
   }
   // 线 4：FIND×7 EMPT(F) DATA(F) DATA(T) DATA(F) DATA(T) DATA(F) DATA(T)×5 DATA(F)
   //       DATA(T)×2 EMPT(F) FIND×7 —— 覆盖「变色结算」（①）与「恰好 5 连」的交互。
-  let l4 : FixedArray[Int] = [
+  let l4 : FixedArray[Int32] = [
     pack(1, module_type_finder),
     pack(1, module_type_finder),
     pack(1, module_type_finder),
@@ -228,7 +228,7 @@ test "t2b2_n1_line_boundary_settlement" {
 /// 线 = 5 连暗 Data + 1 亮 Data：变色发生在第 6 格，5 连须在此结算为 5-2=3。
 /// 若结算阈值被改成 6，此运行**不会**在变色处结算，行末 count=1 亦不计 → 结果 0（变红）。
 test "t2b3_n1_exact_five_then_color_change" {
-  let l : FixedArray[Int] = [
+  let l : FixedArray[Int32] = [
     pack(1, module_type_data),
     pack(1, module_type_data),
     pack(1, module_type_data),
@@ -329,7 +329,7 @@ test "t2d2_auto_mask_tie_break_lowest" {
 /// 与 `score_pattern: ...计 40` 的区别：此处直接断言 `line_score` 的图案分量，
 /// 覆盖此前无调用方的 `test_line_pattern`，且该分量现走生产 `line_scan_buf`（非副本）。
 test "t5b_n3_quiet_zone_dual_sided_pattern_via_line_score" {
-  let bits : ReadOnlyArray[Int] = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]
+  let bits : ReadOnlyArray[Int32] = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1]
   let got = test_line_pattern(fn(i) { pack(bits[i], module_type_data) }, 11)
   if got != 80 {
     fail(
@@ -345,7 +345,7 @@ test "t5b_n3_quiet_zone_dual_sided_pattern_via_line_score" {
 /// 与「行末结算」（l1）和「恰好 5 连后变色」（t2b3）互补。
 /// 夹具：DATA×6 暗 + EMPT 亮 → 6 连在遇 EMPT 时结算 6-2=4，行末无追加。
 test "t5b_n1_settle_on_nondata_after_run" {
-  let l : FixedArray[Int] = [
+  let l : FixedArray[Int32] = [
     pack(1, module_type_data),
     pack(1, module_type_data),
     pack(1, module_type_data),

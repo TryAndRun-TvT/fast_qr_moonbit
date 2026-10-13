@@ -27,7 +27,7 @@ fn hello_input() -> Array[Byte] {
 /// 构造 7x7 受控矩阵：置暗格集合与参考 mini 例程一致（其余亮）。
 fn mini7() -> @lib.QRCode {
   let qr = @lib.QRCode::default(7)
-  let dark : Array[(Int, Int)] = [
+  let dark : Array[(Int32, Int32)] = [
     (0, 0),
     (0, 1),
     (0, 6),

@@ -20,7 +20,7 @@ fn input_hi() -> Array[Byte] {
 
 ///|
 /// 十六进制字符 → 0..15。
-fn hexval(ch : Char) -> Int {
+fn hexval(ch : Char) -> Int32 {
   let c = ch.to_int()
   if c >= 48 && c <= 57 {
     c - 48
@@ -207,7 +207,7 @@ fn build_auto(
   ver : @lib.Version,
   eclv : @lib.ECL,
   modev : @lib.Mode,
-) -> (Array[Byte], Int) {
+) -> (Array[Byte], Int32) {
   let qr = match
     @lib.QRCode::build(input, Some(modev), Some(eclv), Some(ver), None) {
     Ok(q) => q
@@ -286,7 +286,7 @@ test "s5_auto_mask_snapshots" {
 
 ///|
 let auto_cases : Array[
-  (Array[Byte], @lib.Version, @lib.ECL, @lib.Mode, Int, String),
+  (Array[Byte], @lib.Version, @lib.ECL, @lib.Mode, Int32, String),
 ] = [
   (
     input_hi(),

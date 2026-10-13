@@ -17,10 +17,10 @@
 ///|
 /// bool 真值（'0'/'1' 连续串，行主序）→ 带类型矩阵（白盒直触 create_matrix/set_value）。
 fn build_from_bool_truth(
-  ver_idx : Int,
-  n : Int,
+  ver_idx : Int32,
+  n : Int32,
   bits : String,
-) -> FixedArray[Int] {
+) -> FixedArray[Int32] {
   let m = create_matrix(ver_idx)
   let chars = bits.to_array()
   let mut i = 0
@@ -33,8 +33,8 @@ fn build_from_bool_truth(
 
 ///|
 /// hex 串 → FixedArray[Int]（每字节两位）。
-fn hex_ints(s : String) -> FixedArray[Int] {
-  let out : Array[Int] = []
+fn hex_ints(s : String) -> FixedArray[Int32] {
+  let out : Array[Int32] = []
   let chars = s.to_array()
   let mut i = 0
   while i + 1 < chars.length() {
@@ -46,7 +46,7 @@ fn hex_ints(s : String) -> FixedArray[Int] {
 
 ///|
 /// 单字符 hex → 0..15。
-fn hex_digit(c : Char) -> Int {
+fn hex_digit(c : Char) -> Int32 {
   let n = c.to_int()
   if n >= 48 && n <= 57 {
     n - 48

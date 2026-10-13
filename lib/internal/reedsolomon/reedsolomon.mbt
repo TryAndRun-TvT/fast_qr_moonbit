@@ -569,7 +569,7 @@ pub fn division(data : Array[Byte], by : ReadOnlyArray[Byte]) -> Array[Byte] {
 
 ///|
 /// 拷贝 data[from..to)（返回独立数组）。
-fn slice(data : Array[Byte], from : Int, to : Int) -> Array[Byte] {
+fn slice(data : Array[Byte], from : Int32, to : Int32) -> Array[Byte] {
   let n = to - from
   let out = Array::make(n, b'\x00')
   let mut i = 0
@@ -585,15 +585,15 @@ fn slice(data : Array[Byte], from : Int, to : Int) -> Array[Byte] {
 /// 取自参考 fast_qr v0.14.0 `polynomials.rs::structure` 的固定 `Vec<u8>` 容量，
 /// 为**全版本通用的上界**：只有前 `max_bytes(version)` 字节承载有效码字，
 /// 其余保持 0 且放置阶段不会读到。数值不可由本库其它常量推导，故原样保留并与参考对齐。
-const INTERLEAVE_CAPACITY : Int = 5430
+const INTERLEAVE_CAPACITY : Int32 = 5430
 
 ///|
 /// 分块纠错 + 交织。data 为数据码字（长度应等于 data_codewords(version,ecl)）。
 /// 返回 `INTERLEAVE_CAPACITY` 字节缓冲：前段为交织后数据码字，之后为逐字节跨块的纠错码字。
 pub fn structure(
   data : Array[Byte],
-  ecl_idx : Int,
-  version_idx : Int,
+  ecl_idx : Int32,
+  version_idx : Int32,
 ) -> Array[Byte] {
   let gen = @constants.get_polynomial(version_idx, ecl_idx)
   let (g1c, g1s, g2c, g2s) = @constants.ecc_to_groups(ecl_idx, version_idx)

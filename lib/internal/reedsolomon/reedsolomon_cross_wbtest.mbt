@@ -26,8 +26,8 @@
 ///   - 纠错区：逐行（j）跨块，块 j 字节；块总数 = g1c + g2c。
 fn unrestructure(
   out : Array[Byte],
-  ecl : Int,
-  version : Int,
+  ecl : Int32,
+  version : Int32,
 ) -> (Array[Array[Byte]], Array[Array[Byte]]) {
   let (g1c, g1s, g2c, g2s) = @constants.ecc_to_groups(ecl, version)
   let total = g1c + g2c
@@ -86,7 +86,7 @@ fn unrestructure(
 /// 失败信息含组名 + 块号 + 字节下标（铁律 4）。
 test "t1e_division_structure_cross_consistency" {
   // 语料同 T1-d（LCG 确定性输入，hex 串由 gen-goldens.sh --emit-rs 产出）。
-  let cases : Array[(String, Array[Byte], Int, Int)] = [
+  let cases : Array[(String, Array[Byte], Int32, Int32)] = [
     (
       "v05q",
       hex_bytes(

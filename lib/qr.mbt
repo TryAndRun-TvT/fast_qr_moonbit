@@ -14,7 +14,7 @@
 /// 最大模块数：177 × 177 = 31329。既是矩阵存储的固定容量，也是「最大边长 177」的
 /// 单一事实源（`size <= 177` ⇒ `size*size <= QR_MAX_MODULES`）。宿主若需最大边长，
 /// 用 `Version::V40.width()` 表达语义更清晰。
-pub const QR_MAX_MODULES : Int = 31329
+pub const QR_MAX_MODULES : Int32 = 31329
 
 ///|
 /// QR 码结果。`data` 为一维按行存储的模块矩阵（固定容量 `QR_MAX_MODULES`，
@@ -23,7 +23,7 @@ pub(all) struct QRCode {
   /// 模块矩阵（一维按行存储）
   data : Array[Module]
   /// 矩阵边长（= 版本号 * 4 + 17），版本号 1..=40
-  size : Int
+  size : Int32
   /// 实际版本（`None` 表示按数据自动择优）
   version : Version?
   /// 实际纠错级别（`None` 表示默认 Quartile）
@@ -36,7 +36,7 @@ pub(all) struct QRCode {
 
 ///|
 /// 构造一个边长 `size`、矩阵全为亮色数据模块、元数据全 `None` 的空 `QRCode`。
-pub fn QRCode::default(size : Int) -> QRCode {
+pub fn QRCode::default(size : Int32) -> QRCode {
   let data = Array::make(QR_MAX_MODULES, Module::data(false))
   QRCode::{ data, size, version: None, ecl: None, mask: None, mode: None, }
 }
@@ -66,13 +66,18 @@ pub fn QRCode::empty(v : Version) -> QRCode {
 
 ///|
 /// 读取第 `row` 行第 `col` 列模块。
-pub fn QRCode::get(self : QRCode, row : Int, col : Int) -> Module {
+pub fn QRCode::get(self : QRCode, row : Int32, col : Int32) -> Module {
   self.data[row * self.size + col]
 }
 
 ///|
 /// 覆写第 `row` 行第 `col` 列模块（不可变式：返回新 QRCode）。
-pub fn QRCode::set(self : QRCode, row : Int, col : Int, m : Module) -> QRCode {
+pub fn QRCode::set(
+  self : QRCode,
+  row : Int32,
+  col : Int32,
+  m : Module,
+) -> QRCode {
   // 不可变式写入：先拷贝数组再改，避免返回的新 QRCode 与源共享同一底层数组
   // （Array 是引用类型，直接 `data = self.data` 会原地改源，破坏不可变语义）
   let data = self.data.copy()
@@ -89,7 +94,7 @@ pub fn QRCode::set(self : QRCode, row : Int, col : Int, m : Module) -> QRCode {
 
 ///|
 /// 矩阵边长。
-pub fn QRCode::size(self : QRCode) -> Int {
+pub fn QRCode::size(self : QRCode) -> Int32 {
   self.size
 }
 

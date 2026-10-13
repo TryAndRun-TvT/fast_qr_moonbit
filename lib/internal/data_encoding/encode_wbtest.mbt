@@ -17,9 +17,9 @@ fn s(str : String) -> Array[Byte] {
 
 ///|
 /// 读 CompactQR 前 n 字节为 Int 列表（未写字节视为 0）。
-fn head(q : @bitstream.CompactQR, n : Int) -> Array[Int] {
+fn head(q : @bitstream.CompactQR, n : Int32) -> Array[Int32] {
   let d = q.data()
-  let out : Array[Int] = []
+  let out : Array[Int32] = []
   let mut i = 0
   while i < n {
     let v = if i < d.length() { d[i].to_int() } else { 0 }
@@ -127,7 +127,7 @@ test "encode_byte_data" {
 
 ///|
 /// 模式编码后从 bits 4..(4+cci) 读回字符计数。
-fn header_len(input : Array[Byte], cci : Int, mode_code : Int) -> Int {
+fn header_len(input : Array[Byte], cci : Int32, mode_code : Int32) -> Int32 {
   let q = @bitstream.from_bits(64)
   match mode_code {
     0 => encode_numeric(q, input, cci)

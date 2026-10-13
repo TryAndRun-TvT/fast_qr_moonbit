@@ -48,7 +48,7 @@ fn bench_input() -> String {
 
 ///|
 /// 某版本的默认迭代数（按参考耗时量级粗配：版本越大单次越贵、迭代越少，避免计时噪声）。
-fn default_iters(ver : @lib.Version) -> Int {
+fn default_iters(ver : @lib.Version) -> Int32 {
   match ver {
     V03 => 2000
     V10 => 400
@@ -79,7 +79,7 @@ fn parse_point(s : String) -> @lib.Version? {
 
 ///|
 /// 安全解析非负整数迭代数：缺省 / 非法 → 0（由调用方回退默认档）。
-fn parse_iters_opt(s : String) -> Int {
+fn parse_iters_opt(s : String) -> Int32 {
   try {
     let v = @string.parse_int(s)
     if v >= 0 {
@@ -96,7 +96,7 @@ fn parse_iters_opt(s : String) -> Int {
 /// 单点跑 N 次 build 的校验和（**消费每次 Result**，防死代码消除）。读 size + 少量代表性
 /// 模块字节 + 元数据序号进指纹：既依赖真实 build 输出、又开销极小，不显著污染被测路径耗时。
 /// 固定版本 + ecl H 绝不会 Err（容量富余），显式兜底以防门禁 unused_result。
-fn bench_point_checksum(ver : @lib.Version, n : Int) -> Int {
+fn bench_point_checksum(ver : @lib.Version, n : Int32) -> Int32 {
   let mut ok_count = 0
   let mut checksum = 0
   let mut i = 0
@@ -181,7 +181,7 @@ fn dump_matrix(ver : @lib.Version) -> Unit {
 
 ///|
 /// 跑单个版本 `n` 次并打印一行；返回其校验和。
-fn run_one(ver : @lib.Version, n : Int) -> Int {
+fn run_one(ver : @lib.Version, n : Int32) -> Int32 {
   let cs = bench_point_checksum(ver, n)
   println("\{point_name(ver)}: \{n} builds, checksum=\{cs}")
   cs
@@ -189,7 +189,7 @@ fn run_one(ver : @lib.Version, n : Int) -> Int {
 
 ///|
 /// 三版本各自跑默认迭代档（host 无版本选择时的一键全跑 / CI 冒烟）。
-fn run_all_default() -> Int {
+fn run_all_default() -> Int32 {
   let versions : Array[@lib.Version] = [V03, V10, V40]
   let mut total = 0
   for ver in versions {
@@ -274,7 +274,7 @@ fn t3d_cases() -> Array[T3dCase] {
 
 ///|
 /// 重复字符 `n` 次（探针语料构造辅助；不引入额外 core 依赖）。
-fn t3d_repeat(ch : Char, n : Int) -> String {
+fn t3d_repeat(ch : Char, n : Int32) -> String {
   let sb = StringBuilder()
   let mut i = 0
   while i < n {
@@ -313,7 +313,7 @@ fn t3d_version_name(v : @lib.Version) -> String {
 /// 导出单组语料矩阵：首行 `QR_CASE index=… mode=… ecl=… version=… size=… content_len=…`
 /// 元数据行（供第三方解码脚本核对口径），随后 `QR_MATRIX <label> size=<n>` + n 行 0/1，
 /// 与既有 `--dump` 协议**完全一致**（同一 consumer 可复用）。
-fn dump_t3d_case(index : Int) -> Unit {
+fn dump_t3d_case(index : Int32) -> Unit {
   let cases = t3d_cases()
   // 注意：MoonBit 里 `a >= 0 && a < n` **不能按 C 直觉解析**，必须显式加括号。
   if !(index >= 0 && index < cases.length()) {
@@ -390,7 +390,7 @@ fn list_t3d_cases() -> Unit {
 enum T3dArg {
   All
   List
-  One(Int)
+  One(Int32)
   Bad(String)
 }
 

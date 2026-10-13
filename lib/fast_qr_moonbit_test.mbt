@@ -144,7 +144,7 @@ fn assert_cap(
   mode : @lib.Mode?,
   ecl : @lib.ECL?,
   v : @lib.Version?,
-  want : (Int, Int, Int),
+  want : (Int32, Int32, Int32),
 ) -> Unit raise {
   match @lib.QRCode::select_capacity(input, mode, ecl, v) {
     Ok(t) =>

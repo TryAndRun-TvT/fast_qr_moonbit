@@ -27,7 +27,7 @@ const HOST_INPUT : String = "https://example.com/"
 
 ///|
 /// 版本选择号 → 强制版本；越界回退 V03。
-fn host_version(sel : Int) -> @lib.Version {
+fn host_version(sel : Int32) -> @lib.Version {
   match sel {
     1 => V10
     2 => V40
@@ -39,7 +39,7 @@ fn host_version(sel : Int) -> @lib.Version {
 /// 单次调用校验和（公式与 `cmd/bench::bench_point_checksum` 的单次项**完全一致**）：
 /// `size + get(0,0) + get(sz-1,sz-1) + get(sz/2,sz/2) + mask + mode + ecl + version`。
 /// 与 cmd/bench 同式即可让 JS 宿主与 CLI 两个口径在同一参数下互相验证。
-fn host_checksum(content : String, ver : @lib.Version) -> Int {
+fn host_checksum(content : String, ver : @lib.Version) -> Int32 {
   match @lib.QRBuilder::from_string(content).ecl(H).version(ver).build() {
     Ok(q) => {
       let sz = q.size()
@@ -71,7 +71,7 @@ fn host_checksum(content : String, ver : @lib.Version) -> Int {
 
 ///|
 /// 宿主调用面 #1：`(content, version) -> checksum`。宿主在同一实例上反复带参调用。
-pub fn qr_generate(content : String, ver_sel : Int) -> Int {
+pub fn qr_generate(content : String, ver_sel : Int32) -> Int32 {
   host_checksum(content, host_version(ver_sel))
 }
 
@@ -79,6 +79,6 @@ pub fn qr_generate(content : String, ver_sel : Int) -> Int {
 /// 宿主调用面 #2：`(version) -> checksum`，内容由 wasm 侧常量给出（不传字符串）。
 /// 用途：把「宿主传字符串参数」的成本单独分账（`qr_generate` − `qr_checksum`）。
 /// 两者都会真实走完整 build 路径，不是绕过护栏。
-pub fn qr_checksum(ver_sel : Int) -> Int {
+pub fn qr_checksum(ver_sel : Int32) -> Int32 {
   host_checksum(HOST_INPUT, host_version(ver_sel))
 }

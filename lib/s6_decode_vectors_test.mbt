@@ -20,12 +20,12 @@
 ///|
 /// 单条固化向量：`--dump-case index` 的矩阵指纹 + 期望读回内容 + 参数指纹。
 struct DecodeVector {
-  index : Int
+  index : Int32
   kind : String
   mode : String
   ecl : String
   version : String
-  size : Int
+  size : Int32
   content : String
   fnv : String
 }

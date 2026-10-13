@@ -20,7 +20,7 @@
 /// 段表：(模式, 列 x, 行列表)。
 /// 模式 `"P"` 每行访问 (row, x) 与 (row, x-1) 两格；模式 `"S"` 只访问 (row, x)。
 /// 行列表由参考侧实算导出后人工重排；顺序即访问序（不可排序，否则语义丢失）。
-let place_segments : ReadOnlyArray[(String, Int, ReadOnlyArray[Int])] = [
+let place_segments : ReadOnlyArray[(String, Int32, ReadOnlyArray[Int32])] = [
   ("P", 24, [24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9]),
   ("P", 22, [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]),
   ("P", 20, [24, 23, 22, 21, 15, 14, 13, 12, 11, 10, 9]),
@@ -77,7 +77,7 @@ fn place_structure() -> Array[Byte] {
 }
 
 ///|
-fn place_hex_digit(c : Char) -> Int {
+fn place_hex_digit(c : Char) -> Int32 {
   let n = c.to_int()
   if n >= 48 && n <= 57 {
     n - 48
@@ -90,8 +90,8 @@ fn place_hex_digit(c : Char) -> Int {
 
 ///|
 /// 把段表展开为 (row,col) 访问序。
-fn place_coord_seq() -> Array[(Int, Int)] {
-  let seq : Array[(Int, Int)] = []
+fn place_coord_seq() -> Array[(Int32, Int32)] {
+  let seq : Array[(Int32, Int32)] = []
   for seg in place_segments {
     let (mode, x, rows) = seg
     for r in rows {
@@ -144,7 +144,7 @@ test "t2c_placement_coordinates_v02" {
     idx += 1
   }
   // 反向：段表与矩阵的 Data 集合必须完全一致（无遗漏、无重复、不误盖功能格）。
-  let covered : FixedArray[Int] = FixedArray::make(size * size, 0)
+  let covered : FixedArray[Int32] = FixedArray::make(size * size, 0)
   for rc in seq {
     let (r, c) = rc
     covered[r * size + c] = covered[r * size + c] + 1

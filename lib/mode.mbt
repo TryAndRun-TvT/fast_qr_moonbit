@@ -19,7 +19,7 @@ pub(all) enum Mode {
 
 ///|
 /// 模式序号：Numeric=0 / Alphanumeric=1 / Byte=2。
-pub fn Mode::to_int(self : Mode) -> Int {
+pub fn Mode::to_int(self : Mode) -> Int32 {
   match self {
     Numeric => 0
     Alphanumeric => 1
@@ -29,7 +29,7 @@ pub fn Mode::to_int(self : Mode) -> Int {
 
 ///|
 /// 由序号还原模式；越界回退到 `Byte`（最通用）。
-pub fn Mode::from_int(i : Int) -> Mode {
+pub fn Mode::from_int(i : Int32) -> Mode {
   match i {
     0 => Numeric
     1 => Alphanumeric

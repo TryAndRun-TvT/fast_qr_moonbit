@@ -58,7 +58,7 @@ fn shape_lower_ascii(s : String) -> String {
   for ch in s {
     let v = ch.to_int()
     if v >= 65 && v <= 90 {
-      b.write_char(Int::unsafe_to_char(v + 32))
+      b.write_char(Int32::unsafe_to_char(v + 32))
     } else {
       b.write_char(ch)
     }

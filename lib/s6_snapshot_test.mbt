@@ -122,7 +122,7 @@ fn s6_assert_matrix(
 
 ///|
 /// 由矩阵格数还原边长（平方数；非平方数时回退 0）。
-fn sqrt_len(total : Int) -> Int {
+fn sqrt_len(total : Int32) -> Int32 {
   let mut n = 0
   while n * n < total {
     n += 1

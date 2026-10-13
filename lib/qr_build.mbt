@@ -39,7 +39,7 @@ pub fn QRCode::select_capacity(
   mode : Mode?,
   ecl : ECL?,
   v : Version?,
-) -> Result[(Int, Int, Int), QRCodeError] {
+) -> Result[(Int32, Int32, Int32), QRCodeError] {
   let len = input.length()
   // mode：None → best_encoding 自动回退
   let mode_idx = match mode {
@@ -80,11 +80,11 @@ pub fn QRCode::select_capacity(
 /// 将 packed 字节矩阵逐格包装回公共 Module，装入固定容量 QRCode（build_fixed/build 共用尾步）。
 /// `mask_idx` 为最终 mask 序号；`mode_idx/ecl_idx/version_idx` 为解析值写元数据。
 fn wrap_packed(
-  packed : FixedArray[Int],
-  version_idx : Int,
-  ecl_idx : Int,
-  mask_idx : Int,
-  mode_idx : Int,
+  packed : FixedArray[Int32],
+  version_idx : Int32,
+  ecl_idx : Int32,
+  mask_idx : Int32,
+  mode_idx : Int32,
 ) -> QRCode {
   let size = version_idx * 4 + 21
   let data = Array::make(QR_MAX_MODULES, Module::data(false))
