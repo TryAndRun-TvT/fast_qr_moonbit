@@ -15,27 +15,35 @@
 
 ///|
 /// 类型号常量（0..=7）。packed 判别值 = 类型号 << 1（bit1-3）。
+/// 类型号 0：编码数据区（掩码翻转/评分的唯一作用对象）。
 pub let module_type_data : Int32 = 0
 
 ///|
+/// 类型号 1：三个大定位方块。
 pub let module_type_finder : Int32 = 1
 
 ///|
+/// 类型号 2：对齐图案（小定位方块）。
 pub let module_type_alignment : Int32 = 2
 
 ///|
+/// 类型号 3：时序图案（连接定位图案的黑白线）。
 pub let module_type_timing : Int32 = 3
 
 ///|
+/// 类型号 4：格式信息区。
 pub let module_type_format : Int32 = 4
 
 ///|
+/// 类型号 5：版本信息区（V7+ 才有）。
 pub let module_type_version : Int32 = 5
 
 ///|
+/// 类型号 6：固定暗模块。
 pub let module_type_dark : Int32 = 6
 
 ///|
+/// 类型号 7：分隔区（separator）。
 pub let module_type_empty : Int32 = 7
 
 ///|

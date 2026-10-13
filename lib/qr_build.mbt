@@ -107,6 +107,10 @@ fn wrap_packed(
 }
 
 ///|
+/// 固定掩码的构造入口（不走 8 轮择优）：编排队列
+/// select_capacity → encode → structure → create_fixed_qr(place + `mask` 覆写 + Format)。
+/// `mask` 给出唯一确定的掩码号，故路径比 `QRCode::build`(mask=None) 短，供择优循环与
+/// 「已知最佳掩码」调用方复用（`build` 的 `Some(m)` 分支即委托本函数）。
 pub fn QRCode::build_fixed(
   input : Array[Byte],
   mode : Mode?,
