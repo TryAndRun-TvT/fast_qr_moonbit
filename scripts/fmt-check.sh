@@ -6,8 +6,11 @@
 # `moon fmt` 的规范化规则**随工具链版本变化**，于是「工具链漂移」会表现为
 # 「门禁红 + 几十个文件的全库 diff」，而真实原因（版本变了）被淹没在 diff 里。
 # 实测（2026-10-13，moon 0.1.20261012）：新版把 `Int` 规范化成 `Int32`，
-# 在**完全干净的 `main`** 上即产生 39 文件 / 279 行改写——**基线本就红**，
+# 在**完全干净的 `main`** 上即产生 42 文件 / 292+256 行改写——**基线本就红**，
 # 与「本次改动是否引入格式腐化」无关。
+# 【2026-10-14 已接纳】该漂移经实证为**纯声明层重写**（`lib/pkg.generated.mbti` 逐字节不变、
+# 两后端 147/147），故已 `moon fmt` 全量重排并把 `MOON_EXPECTED_VERSION` 更新到
+# `0.1.20261012`——此后本阶段在干净检出上**应为绿**，再红即**真实格式腐化**。
 # 故本脚本在失败时**先归因**，再决定措辞：
 #   · 版本 ≠ `MOON_EXPECTED_VERSION` ⇒ 判为**版本漂移**，给出两条处置路径；
 #   · 版本一致 ⇒ 判为**真实格式腐化**，让 `moon fmt` 修正。
@@ -16,7 +19,7 @@
 #   A. 与本次改动无关、且不想引入全库重排 ⇒ 跳过本阶段：
 #        STAGES="check test docs-link-check docs-ref-check docs-index docs-consistency test-scale build-and-run diff-gate publish-check" bash scripts/gates.sh
 #   B. 有意接纳新格式 ⇒ 先复核 **公共签名**是否变了（`Int`→`Int32` 会改 `.mbti`，不是纯格式！），
-#      再 `moon fmt` 全量重排、更新 `MOON_EXPECTED_VERSION`，并在汇总文档 §3.4/§10.2 登记。
+#      再 `moon fmt` 全量重排、更新 `MOON_EXPECTED_VERSION`，并在汇总文档 §3.4/§3.5 登记。
 #
 # 用法: bash scripts/fmt-check.sh
 set -uo pipefail

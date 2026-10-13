@@ -22,7 +22,7 @@ pub(all) enum ECL {
 ///|
 /// 纠错级别的序号（0..=3，按 L/M/Q/H 顺序）。
 /// 供容量/分组查表的第一维使用，与 Rust 变体判别值一致。
-pub fn ECL::to_int(self : ECL) -> Int {
+pub fn ECL::to_int(self : ECL) -> Int32 {
   match self {
     L => 0
     M => 1
@@ -33,7 +33,7 @@ pub fn ECL::to_int(self : ECL) -> Int {
 
 ///|
 /// 由序号还原纠错级别；越界回退为 `H`（最高纠错）。
-pub fn ECL::from_int(i : Int) -> ECL {
+pub fn ECL::from_int(i : Int32) -> ECL {
   match i {
     0 => L
     1 => M

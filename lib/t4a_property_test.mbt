@@ -14,29 +14,29 @@
 /// 确定性 LCG（Numerical Recipes 参数），返回 [0, 2^31) 序列。
 /// 用结构体承载状态，避免依赖全局可变状态（铁律 7）。
 struct Lcg {
-  state : Ref[Int]
+  state : Ref[Int32]
 }
 
 ///|
-fn Lcg::new(seed : Int) -> Lcg {
+fn Lcg::new(seed : Int32) -> Lcg {
   { state: { val: seed, }, }
 }
 
 ///|
-fn Lcg::next(self : Lcg) -> Int {
+fn Lcg::next(self : Lcg) -> Int32 {
   let v = (self.state.val * 1103515245 + 12345) & 0x7FFFFFFF
   self.state.val = v
   v
 }
 
 ///|
-fn Lcg::below(self : Lcg, n : Int) -> Int {
+fn Lcg::below(self : Lcg, n : Int32) -> Int32 {
   self.next() % n
 }
 
 ///|
 /// 生成 [0, n) 的随机 ASCII 字节串（Byte 模式可编码范围）。
-fn random_bytes(rng : Lcg, n : Int) -> Array[Byte] {
+fn random_bytes(rng : Lcg, n : Int32) -> Array[Byte] {
   let out : Array[Byte] = []
   let mut i = 0
   while i < n {

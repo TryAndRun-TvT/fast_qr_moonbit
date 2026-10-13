@@ -19,9 +19,9 @@
 /// 入参均为序号：mode_idx 0/1/2（Numeric/Alnum/Byte）、ecl_idx 0..=3、version_idx 0..=39。
 pub fn encode(
   input : Array[Byte],
-  ecl_idx : Int,
-  mode_idx : Int,
-  version_idx : Int,
+  ecl_idx : Int32,
+  mode_idx : Int32,
+  version_idx : Int32,
 ) -> @bitstream.CompactQR {
   let cci = @constants.cci_bits(version_idx, mode_idx)
   let compact = @bitstream.CompactQR::from_version(version_idx)
@@ -40,7 +40,7 @@ pub fn encode(
 ///|
 /// 找最优编码模式：先试 Numeric（全 digit）、否则试 Alnum（全 is_qr_alphanumeric）、
 /// 否则 Byte。返回序号 0/1/2。对应参考 `encode.rs::best_encoding`。
-pub fn best_encoding(input : Array[Byte]) -> Int {
+pub fn best_encoding(input : Array[Byte]) -> Int32 {
   // 试 Numeric
   let mut numeric_ok = true
   for c in input {
@@ -73,7 +73,7 @@ pub fn best_encoding(input : Array[Byte]) -> Int {
 pub fn encode_numeric(
   compact : @bitstream.CompactQR,
   input : Array[Byte],
-  cci_bits : Int,
+  cci_bits : Int32,
 ) -> Unit {
   compact.push_bits(0b0001, 4)
   compact.push_bits(input.length(), cci_bits)
@@ -104,7 +104,7 @@ pub fn encode_numeric(
 pub fn encode_alphanumeric(
   compact : @bitstream.CompactQR,
   input : Array[Byte],
-  cci_bits : Int,
+  cci_bits : Int32,
 ) -> Unit {
   compact.push_bits(0b0010, 4)
   compact.push_bits(input.length(), cci_bits)
@@ -128,7 +128,7 @@ pub fn encode_alphanumeric(
 pub fn encode_byte(
   compact : @bitstream.CompactQR,
   input : Array[Byte],
-  cci_bits : Int,
+  cci_bits : Int32,
 ) -> Unit {
   compact.push_bits(0b0100, 4)
   compact.push_bits(input.length(), cci_bits)
@@ -138,7 +138,7 @@ pub fn encode_byte(
 ///|
 /// 加终止符：把长度推到数据码字区上限以内，最多补 4 个 0。
 /// 对应参考 `encode.rs::add_terminator`。
-fn add_terminator(compact : @bitstream.CompactQR, data_bits : Int) -> Unit {
+fn add_terminator(compact : @bitstream.CompactQR, data_bits : Int32) -> Unit {
   let need = data_bits - compact.len()
   let pad = if need < 4 { need } else { 4 }
   if pad > 0 {
@@ -157,7 +157,7 @@ fn pad_to_8(compact : @bitstream.CompactQR) -> Unit {
 
 ///|
 /// ASCII 数字字符 → 数值（`'5'` → 5）。调用方保证字符为数字。
-fn ascii_to_digit(c : Byte) -> Int {
+fn ascii_to_digit(c : Byte) -> Int32 {
   c.to_int() - 48 // b'0' = 48
 }
 
@@ -171,7 +171,7 @@ fn digit(c : Byte) -> Bool {
 ///|
 /// ASCII alnum 字符 → 45 进值：`0-9`→0..9、`A-Z`→10..35、` `→36 `$`→37
 /// `%`→38 `*`→39 `+`→40 `-`→41 `.`→42 `/`→43 `:`→44。对应参考 `encode.rs::ascii_to_alphanumeric`。
-pub fn ascii_to_alphanumeric(c : Byte) -> Int {
+pub fn ascii_to_alphanumeric(c : Byte) -> Int32 {
   let b = c.to_int()
   if b >= 48 && b <= 57 {
     b - 48

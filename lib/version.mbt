@@ -53,7 +53,7 @@ pub(all) enum Version {
 
 ///|
 /// 版本序号（0..=39）：V01=0，V40=39。
-pub fn Version::to_int(self : Version) -> Int {
+pub fn Version::to_int(self : Version) -> Int32 {
   match self {
     V01 => 0
     V02 => 1
@@ -100,7 +100,7 @@ pub fn Version::to_int(self : Version) -> Int {
 
 ///|
 /// 由序号（0..=39）还原版本。越界回退到 `V40`（最大版本）。
-pub fn Version::from_int(i : Int) -> Version {
+pub fn Version::from_int(i : Int32) -> Version {
   match i {
     0 => V01
     1 => V02
@@ -147,6 +147,6 @@ pub fn Version::from_int(i : Int) -> Version {
 
 ///|
 /// 矩阵边长：`版本号 * 4 + 17`（版本号 = 序号 + 1）。
-pub fn Version::width(self : Version) -> Int {
+pub fn Version::width(self : Version) -> Int32 {
   (self.to_int() + 1) * 4 + 17
 }

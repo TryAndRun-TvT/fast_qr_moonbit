@@ -36,21 +36,21 @@ let score_fixture_hex : ReadOnlyArray[String] = [
 
 ///|
 /// 逐行/逐列 N1 运行分期望（参考侧 test_score_line 实算）。
-let score_expect_row : ReadOnlyArray[Int] = [
+let score_expect_row : ReadOnlyArray[Int32] = [
   3, 0, 0, 0, 0, 0, 0, 6, 0, 0, 6, 0, 5, 0, 0, 4, 6, 0, 0, 9, 0, 0, 3, 0, 0, 0, 0,
   0, 3,
 ]
 
 ///|
-let score_expect_col : ReadOnlyArray[Int] = [
+let score_expect_col : ReadOnlyArray[Int32] = [
   0, 5, 0, 3, 0, 5, 0, 4, 0, 4, 3, 0, 0, 3, 9, 0, 4, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 3,
 ]
 
 ///|
 /// 由 packed hex 重建 29×29 矩阵（行主序，每格 1 字节）。
-fn score_fixture() -> FixedArray[Int] {
-  let out : Array[Int] = []
+fn score_fixture() -> FixedArray[Int32] {
+  let out : Array[Int32] = []
   for line in score_fixture_hex {
     let chars = line.to_array()
     let mut i = 0
@@ -63,7 +63,7 @@ fn score_fixture() -> FixedArray[Int] {
 }
 
 ///|
-fn score_hex_digit(c : Char) -> Int {
+fn score_hex_digit(c : Char) -> Int32 {
   let n = c.to_int()
   if n >= 48 && n <= 57 {
     n - 48
@@ -78,7 +78,7 @@ fn score_hex_digit(c : Char) -> Int {
 /// N1 行运行分（复刻实现 `line_scan_buf` 的 N1 部分，逐行切片）。
 /// 注意：本函数与实现**同一算法**，故它不是正确性证据；它的作用是
 /// 把「逐行分解」暴露到可定位粒度（缺口 G5 的诉求），真值由 score_expect_row 锁定。
-fn score_row_run(m : FixedArray[Int], size : Int, row : Int) -> Int {
+fn score_row_run(m : FixedArray[Int32], size : Int32, row : Int32) -> Int32 {
   let mut run = 0
   let mut count = 1
   let mut current = 1 - (m[row * size] & 1)

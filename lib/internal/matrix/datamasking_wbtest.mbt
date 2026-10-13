@@ -67,7 +67,7 @@ test "apply_mask 只翻转 Data 类、不动功能图案明暗" {
 /// S9n P0：特化 `apply_mask` 与「逐格 `mask_at` 判定」参考实现**逐位等价**
 /// （8 掩码 × 多尺寸 × Data/非 Data 混合矩阵）。防止步长/余数几何写错。
 test "apply_mask 特化与逐格参考逐位等价" {
-  let sizes : ReadOnlyArray[Int] = [21, 25, 29, 45, 57, 177]
+  let sizes : ReadOnlyArray[Int32] = [21, 25, 29, 45, 57, 177]
   let mut si = 0
   while si < sizes.length() {
     let size = sizes[si]

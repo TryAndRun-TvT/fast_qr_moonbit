@@ -19,14 +19,14 @@
 /// `structure` 为交织后码字字节流（reedsolomon.structure 输出），位按大端序自第 0 位起连续消费。
 /// 对应参考 `placement.rs:36 place_on_matrix_data`。
 pub fn place_on_matrix_data(
-  m : FixedArray[Int],
-  size : Int,
+  m : FixedArray[Int32],
+  size : Int32,
   structure : Array[Byte],
 ) -> Unit {
   let mut rev = true
   let mut idx = 0
   // 右列序列 = `(0..6)∪(7..size)` 逆序后隔项取一（即最右偶列起、隔列递减，跳第 6 列）。
-  let right_cols : Array[Int] = []
+  let right_cols : Array[Int32] = []
   let mut c = size - 1
   while c >= 0 {
     if c != 6 {
@@ -60,13 +60,13 @@ pub fn place_on_matrix_data(
 ///|
 /// 若 (y,x) 是 Data 模块则写入下一位并返回 idx+1；否则原样返回 idx。就地改写 m。
 fn consume_or_skip(
-  m : FixedArray[Int],
-  size : Int,
+  m : FixedArray[Int32],
+  size : Int32,
   structure : Array[Byte],
-  y : Int,
-  x : Int,
-  idx : Int,
-) -> Int {
+  y : Int32,
+  x : Int32,
+  idx : Int32,
+) -> Int32 {
   if x < 0 || x >= size {
     return idx
   }
@@ -87,10 +87,10 @@ fn consume_or_skip(
 /// 对应参考 `placement.rs place_on_matrix`（固定 mask 分支：跳过 8 轮择优，仅一次固定 mask）。
 pub fn create_fixed_qr(
   structure : Array[Byte],
-  version_idx : Int,
-  ecl_idx : Int,
-  mask_idx : Int,
-) -> FixedArray[Int] {
+  version_idx : Int32,
+  ecl_idx : Int32,
+  mask_idx : Int32,
+) -> FixedArray[Int32] {
   let size = version_idx * 4 + 21
   let m = create_matrix(version_idx)
   place_on_matrix_data(m, size, structure)
@@ -111,9 +111,9 @@ pub fn create_fixed_qr(
 ///   - 并列取先到的低位 mask（score < best 严格小，从左到右扫描）。
 pub fn create_auto_qr(
   structure : Array[Byte],
-  version_idx : Int,
-  ecl_idx : Int,
-) -> (FixedArray[Int], Int) {
+  version_idx : Int32,
+  ecl_idx : Int32,
+) -> (FixedArray[Int32], Int32) {
   let size = version_idx * 4 + 21
   let base = create_matrix(version_idx)
   place_on_matrix_data(base, size, structure)

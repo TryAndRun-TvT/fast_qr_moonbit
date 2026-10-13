@@ -5,7 +5,7 @@
 
 ///|
 /// 便捷：取矩阵 (row,col) 的 packed 值。
-fn px(m : FixedArray[Int], size : Int, row : Int, col : Int) -> Int {
+fn px(m : FixedArray[Int32], size : Int32, row : Int32, col : Int32) -> Int32 {
   m[row * size + col]
 }
 
@@ -130,8 +130,8 @@ test "B9a Format 覆写对照参考快照 (Q/mask0)" {
 /// 断言内容：两副本各自按「参考取址序列」读回 15 位，均等于 format_information 的 MSB-first 位流，
 /// 且两副本逐位相同（QR 规范要求双副本一致）。
 test "t2e_format_dual_copy_layout" {
-  let ecls : FixedArray[Int] = [0, 1, 2, 3]
-  let masks : FixedArray[Int] = [0, 1, 2, 3, 4, 5, 6, 7]
+  let ecls : FixedArray[Int32] = [0, 1, 2, 3]
+  let masks : FixedArray[Int32] = [0, 1, 2, 3, 4, 5, 6, 7]
   let n = 21 // V05 size 固定 21
   for ecl in ecls {
     for mask in masks {
@@ -139,14 +139,14 @@ test "t2e_format_dual_copy_layout" {
       create_matrix_format_info(m, n, ecl, mask)
       let fi = @constants.format_information(ecl, mask)
       // 期望位流：bit14..bit0（MSB-first）
-      let bit_hi : Array[Int] = []
+      let bit_hi : Array[Int32] = []
       let mut k = 14
       while k >= 0 {
         bit_hi.push(if (fi & (1 << k)) != 0 { 1 } else { 0 })
         k -= 1
       }
       // 副本 1：mat[n-1-k][8] (k=0..6) 再 mat[8][n-1-k] (k=0..7)
-      let copy1 : Array[Int] = []
+      let copy1 : Array[Int32] = []
       let mut k1 = 0
       while k1 < 7 {
         copy1.push(value_of(px(m, n, n - 1 - k1, 8)))
@@ -176,7 +176,7 @@ test "t2e_format_dual_copy_layout" {
         i += 1
       }
       // 副本 2：mat[8][0..5], mat[8][7], mat[8][8], mat[7][8], mat[5..0][8]
-      let copy2 : Array[Int] = []
+      let copy2 : Array[Int32] = []
       copy2.push(value_of(px(m, n, 8, 0)))
       copy2.push(value_of(px(m, n, 8, 1)))
       copy2.push(value_of(px(m, n, 8, 2)))

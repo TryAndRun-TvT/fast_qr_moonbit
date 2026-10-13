@@ -337,7 +337,7 @@ test "t1f_full_table_values" {
 /// BEGIN GENERATED: snapshot_gen_tables.py
 /// 来源 fast_qr commit 53e8c99 (v0.14.0)；禁止手改，重跑 --verify 核对。
 /// capacity_table[mode][ecl][version] 全表（3×4×40，逐行 40 项）
-let exp_capacity_rows : Array[Array[Int]] = [
+let exp_capacity_rows : Array[Array[Int32]] = [
   [
     41, 77, 127, 187, 255, 322, 370, 461, 552, 652, 772, 883, 1022, 1101, 1250, 1408,
     1548, 1725, 1903, 2061, 2232, 2409, 2620, 2812, 3057, 3283, 3517, 3669, 3909,
@@ -402,7 +402,7 @@ let exp_capacity_rows : Array[Array[Int]] = [
 
 ///|
 /// data_codewords_table[ecl][version] 全表（4×40）
-let exp_data_codewords_rows : Array[Array[Int]] = [
+let exp_data_codewords_rows : Array[Array[Int32]] = [
   [
     19, 34, 55, 80, 108, 136, 156, 194, 232, 274, 324, 370, 428, 461, 523, 589, 647,
     721, 795, 861, 932, 1006, 1094, 1174, 1276, 1370, 1468, 1531, 1631, 1735, 1843,
@@ -427,7 +427,7 @@ let exp_data_codewords_rows : Array[Array[Int]] = [
 
 ///|
 /// format_information_table[ecl][mask] 全表（4×8）
-let exp_format_rows : Array[Array[Int]] = [
+let exp_format_rows : Array[Array[Int32]] = [
   [30660, 29427, 32170, 30877, 26159, 25368, 27713, 26998],
   [21522, 20773, 24188, 23371, 17913, 16590, 20375, 19104],
   [13663, 12392, 16177, 14854, 9396, 8579, 11994, 11245],
@@ -436,7 +436,7 @@ let exp_format_rows : Array[Array[Int]] = [
 
 ///|
 /// ecc_to_groups_table[ecl][version] 全表（4×40 四元组）
-let exp_ecc_groups_rows : Array[Array[(Int, Int, Int, Int)]] = [
+let exp_ecc_groups_rows : Array[Array[(Int32, Int32, Int32, Int32)]] = [
   [
     (1, 19, 0, 0),
     (1, 34, 0, 0),
@@ -609,7 +609,7 @@ let exp_ecc_groups_rows : Array[Array[(Int, Int, Int, Int)]] = [
 
 ///|
 /// percent_score_table[percent] 全表（100）
-let exp_percent_score : Array[Int] = [
+let exp_percent_score : Array[Int32] = [
   90, 90, 90, 90, 90, 80, 80, 80, 80, 80, 70, 70, 70, 70, 70, 60, 60, 60, 60, 60,
   50, 50, 50, 50, 50, 40, 40, 40, 40, 40, 30, 30, 30, 30, 30, 20, 20, 20, 20, 20,
   10, 10, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 20, 20, 20,

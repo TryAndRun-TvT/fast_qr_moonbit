@@ -30,7 +30,7 @@ pub(all) enum ModuleType {
 
 ///|
 /// 类型号 → 0..=7（供写入 bit1-3 前的位移）。
-pub fn ModuleType::to_int(self : ModuleType) -> Int {
+pub fn ModuleType::to_int(self : ModuleType) -> Int32 {
   match self {
     Data => 0
     FinderPattern => 1
@@ -45,7 +45,7 @@ pub fn ModuleType::to_int(self : ModuleType) -> Int {
 
 ///|
 /// 由类型号还原类型；越界回退到 `Empty`。
-pub fn ModuleType::from_int(i : Int) -> ModuleType {
+pub fn ModuleType::from_int(i : Int32) -> ModuleType {
   match i {
     0 => Data
     1 => FinderPattern

@@ -15,61 +15,69 @@
 
 ///|
 /// 类型号常量（0..=7）。packed 判别值 = 类型号 << 1（bit1-3）。
-pub let module_type_data : Int = 0
+/// 类型号 0：编码数据区（掩码翻转/评分的唯一作用对象）。
+pub let module_type_data : Int32 = 0
 
 ///|
-pub let module_type_finder : Int = 1
+/// 类型号 1：三个大定位方块。
+pub let module_type_finder : Int32 = 1
 
 ///|
-pub let module_type_alignment : Int = 2
+/// 类型号 2：对齐图案（小定位方块）。
+pub let module_type_alignment : Int32 = 2
 
 ///|
-pub let module_type_timing : Int = 3
+/// 类型号 3：时序图案（连接定位图案的黑白线）。
+pub let module_type_timing : Int32 = 3
 
 ///|
-pub let module_type_format : Int = 4
+/// 类型号 4：格式信息区。
+pub let module_type_format : Int32 = 4
 
 ///|
-pub let module_type_version : Int = 5
+/// 类型号 5：版本信息区（V7+ 才有）。
+pub let module_type_version : Int32 = 5
 
 ///|
-pub let module_type_dark : Int = 6
+/// 类型号 6：固定暗模块。
+pub let module_type_dark : Int32 = 6
 
 ///|
-pub let module_type_empty : Int = 7
+/// 类型号 7：分隔区（separator）。
+pub let module_type_empty : Int32 = 7
 
 ///|
 /// 判定 packed byte 是否为数据区模块（类型号 == 0）。
-pub fn is_data_byte(b : Int) -> Bool {
+pub fn is_data_byte(b : Int32) -> Bool {
   ((b >> 1) & 7) == 0
 }
 
 ///|
 /// 读类型号（bit1-3）。
-pub fn module_type_of(b : Int) -> Int {
+pub fn module_type_of(b : Int32) -> Int32 {
   (b >> 1) & 7
 }
 
 ///|
 /// 读明暗位（bit0）：返回 0=LIGHT / 1=DARK。
-pub fn value_of(b : Int) -> Int {
+pub fn value_of(b : Int32) -> Int32 {
   b & 1
 }
 
 ///|
 /// 构造单格值：`明暗(0/1) | 类型号 << 1`。
-pub fn pack(value : Int, t : Int) -> Int {
+pub fn pack(value : Int32, t : Int32) -> Int32 {
   (value & 1) | (t << 1)
 }
 
 ///|
 /// 置/清明暗位（保留类型号）。
-pub fn set_value(b : Int, value : Int) -> Int {
+pub fn set_value(b : Int32, value : Int32) -> Int32 {
   (b & 0xFE) | (value & 1)
 }
 
 ///|
 /// 翻转明暗位（掩码核心操作：调用方需保证只对 Data 类模块调用）。
-pub fn toggle_value(b : Int) -> Int {
+pub fn toggle_value(b : Int32) -> Int32 {
   b ^ 1
 }

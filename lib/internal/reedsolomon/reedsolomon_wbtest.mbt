@@ -4,7 +4,7 @@
 
 ///|
 /// Int 列表 → Array[Byte]（低位截断）。
-fn b(l : Array[Int]) -> Array[Byte] {
+fn b(l : Array[Int32]) -> Array[Byte] {
   let out : Array[Byte] = []
   for x in l {
     out.push((x & 0xFF).to_byte())
@@ -25,8 +25,8 @@ fn data_v05q() -> Array[Byte] {
 
 ///|
 /// 读取 out 前 n 个字节为 Int 列表。
-fn head(out : Array[Byte], n : Int) -> Array[Int] {
-  let r : Array[Int] = []
+fn head(out : Array[Byte], n : Int32) -> Array[Int32] {
+  let r : Array[Int32] = []
   let mut i = 0
   while i < n {
     r.push(out[i].to_int())
@@ -116,8 +116,8 @@ fn hex_bytes(s : String) -> Array[Byte] {
 
 ///|
 /// hex 串 → Array[Int]（期望值比对用）。
-fn hex_ints(s : String) -> Array[Int] {
-  let out : Array[Int] = []
+fn hex_ints(s : String) -> Array[Int32] {
+  let out : Array[Int32] = []
   let chars = s.to_array()
   let mut i = 0
   while i + 1 < chars.length() {
@@ -129,7 +129,7 @@ fn hex_ints(s : String) -> Array[Int] {
 
 ///|
 /// 单字符 hex → 0..15。
-fn hex_digit(c : Char) -> Int {
+fn hex_digit(c : Char) -> Int32 {
   let n = c.to_int()
   if n >= 48 && n <= 57 {
     n - 48

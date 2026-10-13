@@ -4,15 +4,15 @@
 
 ///|
 /// Int → Byte（低位截断）。
-fn b(i : Int) -> Byte {
+fn b(i : Int32) -> Byte {
   (i & 0xFF).to_byte()
 }
 
 ///|
 /// 读取数据前 `n` 个字节（越界视为 0——Rust 中未写槽恒为 0）。
-fn bytes_head(q : CompactQR, n : Int) -> Array[Int] {
+fn bytes_head(q : CompactQR, n : Int32) -> Array[Int32] {
   let d = q.data()
-  let out : Array[Int] = []
+  let out : Array[Int32] = []
   let mut i = 0
   while i < n {
     let v = if i < d.length() { d[i].to_int() } else { 0 }

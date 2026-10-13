@@ -9,7 +9,7 @@
 
 ///|
 /// 保留低 `k` 位掩码：`KEEP_LAST[k] = (1<<k) - 1`（k = 0..=31，适配 32 位 Int）。
-let keep_last : ReadOnlyArray[Int] = [
+let keep_last : ReadOnlyArray[Int32] = [
   0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095, 8191, 16383, 32767, 65535,
   131071, 262143, 524287, 1048575, 2097151, 4194303, 8388607, 16777215, 33554431,
   67108863, 134217727, 268435455, 536870911, 1073741823, 2147483647,
@@ -18,7 +18,7 @@ let keep_last : ReadOnlyArray[Int] = [
 ///|
 /// 位流缓冲：`len` 为已写入比特数，`data` 为大端序字节容器。
 pub struct CompactQR {
-  mut len : Int
+  mut len : Int32
   data : Array[Byte]
 }
 
@@ -30,14 +30,14 @@ pub fn CompactQR::new() -> CompactQR {
 
 ///|
 /// 从初始容量（比特数，向上取整到字节）构造缓冲。
-pub fn from_bits(capacity_bits : Int) -> CompactQR {
+pub fn from_bits(capacity_bits : Int32) -> CompactQR {
   let nbytes = (capacity_bits + 7) / 8
   CompactQR::{ len: 0, data: Array::make(nbytes, b'\x00'), }
 }
 
 ///|
 /// 确保缓冲能容纳 `need_bits` 位（按需扩容，零拷贝前追加）。
-fn ensure_capacity(q : CompactQR, need_bits : Int) -> Unit {
+fn ensure_capacity(q : CompactQR, need_bits : Int32) -> Unit {
   let need_bytes = (need_bits + 7) / 8
   while q.data.length() < need_bytes {
     q.data.push(b'\x00')
@@ -46,7 +46,7 @@ fn ensure_capacity(q : CompactQR, need_bits : Int) -> Unit {
 
 ///|
 /// 已写入比特数。
-pub fn CompactQR::len(self : CompactQR) -> Int {
+pub fn CompactQR::len(self : CompactQR) -> Int32 {
   self.len
 }
 
@@ -85,7 +85,11 @@ pub fn CompactQR::push_u8_slice(self : CompactQR, slice : Array[Byte]) -> Unit {
 
 ///|
 /// 写入低 `len` 位（`bits` 超出部分由 `KEEP_LAST` 截断）。大端序。
-pub fn CompactQR::push_bits(self : CompactQR, bits : Int, len : Int) -> Unit {
+pub fn CompactQR::push_bits(
+  self : CompactQR,
+  bits : Int32,
+  len : Int32,
+) -> Unit {
   ensure_capacity(self, self.len + len)
   let cap_bits = bits & keep_last[len]
   let rem_space = (8 - self.len % 8) % 8
@@ -143,6 +147,6 @@ pub fn CompactQR::fill(self : CompactQR) -> Unit {
 /// 初始容量取 max_bytes = 版本总码字数）。
 /// 等价参考 compact.rs::from_version(version)：初始容量 = max_bytes(version) * 8 比特。
 /// 容量不足时 push 会按需扩容，故该容量只作起步预留、不限制最终编码长度。
-pub fn CompactQR::from_version(version_idx : Int) -> CompactQR {
+pub fn CompactQR::from_version(version_idx : Int32) -> CompactQR {
   from_bits(@constants.max_bytes(version_idx) * 8)
 }
