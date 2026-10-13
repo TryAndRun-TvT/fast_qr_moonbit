@@ -78,6 +78,8 @@
   此为**有意的分发范围收缩**；`native` 另需系统 C 编译器（当前构建镜像未装）。
 - **宿主需支持 wasm-gc（GC 提案）**：如 Node ≥ 22 / V8、启用 GC 的 wasmtime。CLI `println` 依赖
   `spectest.print_char` 导入（非标准 WASI）。`wasm`(WASI) 通用兜底已移除，宿主接入面相应变窄。
+- **`wasm-gc` 在 V03 小矩阵上比 `wasm`(WASI) 慢 ≈8%**（实测交叉点：V10/V40 反而快 −18%/−25%）；
+  属已量化的**已知代价**，见 [汇总文档 §8.5](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
 - `QRCode::get/set` **无边界检查**（与参考一致，换取零开销）。
 
 ---
@@ -152,6 +154,8 @@ moon build lib                    # 编译库包
 moon build cmd/main --release     # 编译 CLI（唯一后端 wasm-gc）
 moon run   cmd/main               # 运行 CLI 演示（终端字符画 + SVG）
 moon test                         # 运行单元/快照/文档测试
+
+bash scripts/bench-backend-ab.sh  # 后端 A/B：wasm-gc vs wasm(WASI)（同源码，体积+性能）
 ```
 
 提交前**必须**跑一次本地一键门禁（**没有 push CI**，2026-09-14 移除）：
@@ -175,6 +179,10 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
   复跑 `bash scripts/bench-moonqr.sh`（moon CLI 直调，钉版 `moonqr@0.2.0`）。
 - **体积 vs fast_qr**：库对库对称锚点 **≈0.65×**（本仓库更小）；差距大头是**运行时地板**，非 QR 实现。
   复跑 `bash scripts/bench-size.sh`（口径 = `cmd/qr-min` 纯库调用探针）。
+- **后端 A/B（本仓库自身）**：同一份源码编成 `wasm-gc` vs `wasm`(WASI)——
+  **`wasm-gc` 体积 −22%**（`-Oz` 库口径 ≈0.78×，运行时地板 263 B vs 2,106 B）；
+  性能 **V40H −25% / V10H −18%**，但 **V03H +8%**（小矩阵劣势）。
+  复跑 `bash scripts/bench-backend-ab.sh`（同进程两后端交替、成对比值）。
 - **优化状态**：已落地 P0 掩码特化 + P2 评分去闭包/列缓冲 + P2b + **矩阵介质去 `Array` 间接
   （`FixedArray[Int]`，V40 宿主 ≈−15%、体积 ≈−6%）**；已否决「字节窄化加速」（真杠杆是**去二层间接**，不是窄到 byte）。
 - **报告纪律**：只引用**同 run 内成对比值**；绝对毫秒绑定 Node 版本与调度态，跨环境不可比。
