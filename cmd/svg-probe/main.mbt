@@ -9,11 +9,21 @@
 ///   本包不含任何新逻辑，只是给同一份能力换一个「JS 能直接调」的入口形态，
 ///   并把下游恒定的选项（黑/白/Square/margin=4/ECL=H）在上游写死。
 ///
-/// 宿主契约（实测，见 docs/项目汇总文档.md §15.8）：
-///   ① `WebAssembly.compile(src, { builtins: ["js-string"] })`；
+/// 两个后端**同一份源码、同一个导出名**（`qr_svg`），差别全在宿主侧搬运
+/// （实测对照见 docs/项目汇总文档.md §15.9；判据 `scripts/svg-probe-abi.mjs`）：
+///
+/// - `wasm-gc`（主推）：`String` 编成 `stringref`，宿主字符串**直传**。
+///   宿主契约：① `WebAssembly.compile(src, { builtins: ["js-string"] })`；
 ///   ② 为 `_` 命名空间提供 `{ 导入名: 导入名 }` 自映射——**这是正确性契约**：
-///      名字即内容，给错值不报错、只产出错误 SVG；
+///      名字即内容，给错值不报错、只产出错误 SVG（§15.8.2）；
 ///   ③ 无需 `memory`、无需 malloc 族、无需 `spectest`；多余的 imports 字段会被忽略。
+///
+/// - `wasm`(WASI)（并列支持）：`String` 编成**线性内存里的指针**，导出面 `(i32) -> i32`。
+///   宿主契约：① `link.wasm."export-memory-name": "memory"` 才会导出 memory；
+///   ② 入参与返回都是 `{i32 tag, i32 len} + UTF-16LE` 数据区的**数据指针**，
+///      宿主自建 8 字节头后传指针；③ 返回串必须**当次立刻拷出**。
+///   ⚠️ 实测有**只增不减**的 wasm 堆（内部无任何回收导出）⇒ 长驻宿主须周期性重建
+///      Instance，否则内存无界（§15.9.4 是量测，非推测）。
 
 ///|
 /// 把内容编码为二维码 SVG；选项固定为黑模块 / 白底 / Square / margin=4 / ECL=H。

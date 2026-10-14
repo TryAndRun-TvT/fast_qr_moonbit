@@ -11,5 +11,13 @@ options(
       "use-js-builtin-string": true,
       "imported-string-constants": "_",
     },
+    // wasm(WASI) 并列支持（ISSUE #102 §15.9）：同一份源码、同一个导出名。
+    // 与 wasm-gc 的差别全在**宿主侧搬运**：
+    //   · 必须导出 memory 宿主才能读写（`export-memory-name`，默认不导出）；
+    //   · `String` 参数/返回值都是**指向线性内存中 UTF-16LE 数据的 i32 指针**，
+    //     前面 8 字节头 {i32 tag, i32 len(码元数)}，宿主自建该头再传数据指针；
+    //   · 无 `_` 字符串常量导入、无 `wasm:js-string`（导入面为空）。
+    // ⚠️ 该布局是**实测确定**的 ABI，非文档承诺；换工具链版本须复核（scripts/svg-probe-abi.mjs 是判据）。
+    "wasm": { "exports": [ "qr_svg" ], "export-memory-name": "memory" },
   },
 )
