@@ -17,6 +17,7 @@
 /cmd/bench/
 /cmd/qr-min/
 /cmd/host-probe/
+/cmd/svg-probe/
 /AGENTS.md
 **/*_test.mbt
 **/*_wbtest.mbt

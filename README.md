@@ -249,7 +249,7 @@ fast_qr 移植对照 · 已知局限 · 复现入口。
 │       ├── reedsolomon/        #   GF(256) 除法 + 交织
 │       ├── data_encoding/      #   三模式编码 + 自动回退
 │       └── matrix/             #   功能图案 / 放置 / 掩码 / 评分
-├── cmd/                        # 4 个包：main（CLI）/ bench / qr-min / host-probe
+├── cmd/                        # 5 个包：main（CLI）/ bench / qr-min / host-probe / svg-probe
 ├── docs/                       # 文档（唯一正文 = 项目汇总文档.md；其余为存根）
 │   └── assets/                 #   文档资源（qr-example.svg = README 示例码）
 ├── scripts/                    # 构建/门禁/基准脚本（按角色分组）

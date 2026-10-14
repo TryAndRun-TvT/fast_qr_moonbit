@@ -43,3 +43,15 @@ for t in wasm-gc wasm; do
   fi
   echo ">> T7-c 语义指纹一致：QR_MIN_CHECKSUM=$qr_min_cs，TOTAL_CHECKSUM=$bench_cs"
 done
+
+# 下游入口探针（ISSUE #102）：cmd/svg-probe 仅 wasm-gc 有 foreign_library 导出配置，
+# 故不进上面的双后端循环，单独构建一次防「新包静默腐化」。
+echo "=== cmd/svg-probe（wasm-gc，下游 JS 入口）==="
+moon build cmd/svg-probe --target wasm-gc --release
+node -e 'const m=new WebAssembly.Module(require("fs").readFileSync(process.argv[1]));
+  const ex=WebAssembly.Module.exports(m).map(e=>e.name);
+  if (ex.length!==1||ex[0]!=="qr_svg") { console.error("!! svg-probe 导出面应为 [qr_svg]，实际", ex); process.exit(1); }
+  const im=WebAssembly.Module.imports(m).filter(i=>i.module==="wasm:js-string"||i.module==="_");
+  if (im.length!==WebAssembly.Module.imports(m).length) { console.error("!! svg-probe 出现预期外导入：", WebAssembly.Module.imports(m).map(i=>i.module)); process.exit(1); }
+  console.log(">> svg-probe 接口面护栏通过：导出 [qr_svg]，导入仅 wasm:js-string + `_`（"+WebAssembly.Module.imports(m).length+" 条）");
+' _build/wasm-gc/release/build/cmd/svg-probe/svg-probe.wasm
