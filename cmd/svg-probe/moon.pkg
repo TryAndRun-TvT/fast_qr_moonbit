@@ -1,0 +1,15 @@
+pkgtype(kind: "foreign_library")
+
+import {
+  "TryAndRun-TvT/fast_qr_moonbit/lib",
+}
+
+options(
+  link: {
+    "wasm-gc": {
+      "exports": [ "qr_svg" ],
+      "use-js-builtin-string": true,
+      "imported-string-constants": "_",
+    },
+  },
+)
