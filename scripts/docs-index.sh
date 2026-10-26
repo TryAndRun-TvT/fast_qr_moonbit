@@ -3,11 +3,13 @@
 #
 # 背景：`docs/README.md` §3 的「文档 | 状态 | 行数」表曾是**手工维护**的，
 #   实测在两次修订内反复漂移（本轮实测 S12 602→607、篇数 58→59）。
-#   凡「手工抄数字」必漂移——按 S12 §6.2 D4「数字单点化」纪律，该表应改为**生成物**。
+#   凡「手工抄数字」必漂移——按「数字单点化」纪律，该表应改为**生成物**。
 #
 # 真值来源（三条，均自动取得，无手抄）：
-#   1. 篇数与顺序：`git ls-files -z 'docs/*.md'`（索引自身置顶，其余按路径排序）
-#   2. `状态`：各篇状态头 `> **状态**：现行|历史|已失效`（与门禁 ① 同源）
+#   1. 篇数与顺序：`git ls-files -z -- 'docs/*.md' 'docs/**/*.md'`（索引自身不入表，其余按路径排序）
+#      **不可**只写 `docs/*.md`：2026-10-14 起正文按域放进子目录（`docs/01-规格/…`），
+#      单层 glob 会把正文全漏掉、只剩存根（假绿）。
+#   2. `状态`：各篇状态头 `> **状态**：现行|历史|已失效|禁止引用`（与门禁 ① 同源）
 #   3. `行数`：`wc -l` 实跑
 #
 # 用法:
@@ -21,16 +23,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 INDEX="docs/README.md"
-START_RE='^## 8\. 全量文档清单'
-END_RE='^</details>'
 
 gen_table() {
   python3 - "$INDEX" <<'PYEOF'
 import re, subprocess, sys, os
 index = sys.argv[1]
-files = [f.decode() for f in subprocess.run(
-    ["git", "ls-files", "-z", "docs/*.md"], capture_output=True).stdout.split(b"\0") if f]
-files = sorted(files)
+files = sorted({f.decode() for f in subprocess.run(
+    ["git", "ls-files", "-z", "--", "docs/*.md", "docs/**/*.md"],
+    capture_output=True).stdout.split(b"\0") if f and f.decode().endswith(".md")})
 # 清单**不含索引自身**（自指无检索价值），与旧表口径一致（58/59）
 files = [f for f in files if f != index]
 rows = []
@@ -103,16 +103,16 @@ pat = re.compile(r"<!-- docs-index-table: generated[^>]*-->.*?<!-- /docs-index-t
 if pat.search(text):
     text = pat.sub(lambda m: new.strip(), text, count=1)
 else:
-    # 首次接入：删掉 §8 → </details> 之间的**旧表格行**（含表头与分隔行），插入生成块
-    lines = text.split("\n")
-    s = next(i for i, l in enumerate(lines) if l.startswith("## 8. 全量文档清单"))
-    e = next(i for i, l in enumerate(lines) if l.startswith("</details>"))
-    kept = [l for l in lines[s:e] if not l.lstrip().startswith("|")]
-    out = lines[:s] + kept + ["", new.strip(), ""] + lines[e:]
-    text = "\n".join(out)
+    # 首次接入：把生成块**追加到文末**（2026-10-14 按域索引的接入形态）。
+    # 加列宽检查：若索引里还残留「手工维护的行数表」，追加而非覆盖会留下两份口径——此处直接报错退出。
+    if re.search(r"^\|\s*\[?[^|]*\]?\([^)]*\.md\)[^|]*\|[^|]*\|\s*[0-9]+\s*\|\s*$", text, re.M):
+        sys.stderr.write("!! 索引里存在手工维护的行数表（形如 `| [x.md](./x.md) | 状态 | 123 |`），"
+                         "请先删掉它再 --write：生成块只允许有一份。\n")
+        raise SystemExit(1)
+    text = text.rstrip("\n") + "\n\n" + new.strip() + "\n"
 open(index, "w", encoding="utf-8").write(text)
 print("  已写入生成块 ->", index)
 PYEOF
-    echo "  提示：本表交由生成器维护，请勿手工改行数（S12 §6.2 D4）。" ;;
+    echo "  提示：本表交由生成器维护，请勿手工改行数（AGENTS.md §四.2）。" ;;
   *) echo "用法: bash scripts/docs-index.sh [--verify|--write|--print]" >&2; exit 2 ;;
 esac

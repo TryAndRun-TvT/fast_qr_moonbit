@@ -9,7 +9,7 @@
 #   ① 状态字段：docs/**/*.md 每篇头部须含 `> **状态**：`，值域 `现行|历史|已失效|禁止引用`；
 #      `历史` 须带 `并入：`（写明结论去哪了）；`现行`/`历史` 不得声明已失效前提为现行口径。
 #      `禁止引用` 是 2026-10-10 合并后新增值：存根篇（正文已移交 Git 历史），仅供既有引用落点，
-#      **不得**被当作口径引用（见 docs/项目汇总文档.md 头部与 docs/README.md §2）。
+#      **不得**被当作口径引用（见 docs/README.md §2「存根篇」）。
 #   ② 计数漂移：登记处（= 唯一汇总文档）里的 `<!-- test-count: N -->`，与**实跑**结果比对，不一致即红。
 #      非登记处篇章的数字**不设为门禁**（避免噪音——历史篇里的旧数字是史料，不是漂移）。
 #   ②b 版本漂移：README（公开落地页）**不得写死当前版本号**（S12 §3.3 P3 / S11 §9.2）——
@@ -24,10 +24,10 @@
 #   ③c 无子目录 README：`docs/**` 不得出现第二个名为 `README.md` 的文件（AGENTS.md §四 准入 4
 #      「不新建索引的索引」）。现状 `docs/移植参考/` 的域首页是 `fast-qr-索引.md`，保持不动即可。
 #   ④ 文档规模：docs/**/*.md 单篇 ≤DOC_LIMIT 行（AGENTS.md §四 已定，此前只管 .mbt，此处补齐）。
-#      例外：**独立成行**的 `<!-- summary-allow-long -->` HTML 注释所在篇豁免——
-#      判据用**行首行尾锚定**的正则，避免正文里提到这个字符串就误判（负向验证会抓到）。
-#      2026-10-10「全部文档合并为一份」的指令本身就是「不要再切成 ≤800 行的碎片」，
-#      碎片化正是漂移的来源（详见 docs/项目汇总文档.md 头部）。
+#      **没有豁免**：2026-10-10 曾用独立成行的 `<!-- summary-allow-long -->` 给单一汇总文档
+#      开口子，结果那份「唯一正文」长到 2,245 行、规格式正文与历史修订混在一处。
+#      2026-10-14 按 ISSUE #87 重新拆分为按域的多篇后，该标记连同豁免一并撤销：
+#      超限就用 `<!-- summary-allow-long -->` 打豁免**不再是合法出路**，应拆篇（见 docs/README.md §1）。
 #
 # 用法: bash scripts/docs-consistency.sh
 #   SKIP_SLOW=1  bash scripts/docs-consistency.sh   # 跳过 ②（不跑 moon test）
@@ -40,15 +40,17 @@ cd "$ROOT"
 export PATH="$HOME/.moon/bin:$PATH"
 DOC_LIMIT="${DOC_LIMIT:-800}"
 
-# ② 测试计数的登记处。2026-10-10 起，登记处随正文进入唯一汇总文档
-#（原 docs/02-证据/S10b-测试覆盖率报告.md 已改写为存根，不再承载数字）。
-REGISTRY="docs/项目汇总文档.md"
+# ② 测试计数 / 覆盖率地板的**唯一登记处**（2026-10-14 起，随拆篇落在证据域：
+# 数字与它的口径说明同篇，避免「改数字的人看不到判据」）。
+REGISTRY="docs/02-证据/01-测试分层与数字登记处.md"
 INDEX="docs/README.md"
 
 echo "=== 文档一致性门禁（S12 D4）==="
 fail=0
 
-mapfile -d '' -t FILES < <(git ls-files -z 'docs/*.md')
+# 篇目枚举必须**递归**：2026-10-14 起正文放在 `docs/<域>/NN-主题.md`，
+# 只写 `docs/*.md` 会把正文全漏掉、只剩根目录两个文件（假绿）。
+mapfile -d '' -t FILES < <(git ls-files -z -- 'docs/*.md' 'docs/**/*.md')
 if (( ${#FILES[@]} == 0 )); then
   echo "!! 未找到 docs/**/*.md" >&2
   exit 1
@@ -143,14 +145,14 @@ echo "-- ③ 索引覆盖（正向：文件 → 索引；含摘要区按名链�
 cover_out="$(python3 - "$INDEX" "$DOC_LIMIT" <<'PYEOF'
 import os, re, subprocess, sys
 index, _ = sys.argv[1], sys.argv[2]
-files = subprocess.run(["git","ls-files","-z","docs/*.md"],capture_output=True).stdout.decode().split("\0")
+files = subprocess.run(["git","ls-files","-z","--","docs/*.md","docs/**/*.md"],
+                       capture_output=True).stdout.decode().split("\0")
 files = [f for f in files if f]
 text = open(index, encoding="utf-8").read()
 lines = text.split("\n")
-# 摘要区 = 第一个 H2(§7) 之前 + §8 之后（§8 是「按文件名检索」清单，不作摘要）
-# 摘要区 = 第一个 H2 之前的末尾（即 §0–§2 之类的读者路径/指引区）。
-# 2026-10-10 合并后，索引不再有 §7/§8；「全部篇目」清单在 §3（生成物），
-# 与旧 §8 同性质——「塞进一张表」不算可发现性，故同样不作摘要区。
+# 摘要区 = 第一个 H2 之前（`docs/README.md` 的 §0 读者路径表 / §1 纪律）。
+# 2026-10-14 拆篇后，「全部篇目」清单是 §3 的生成物——「塞进一张表」不算可发现性，
+# 故 §3 及其后**不作**摘要区（与旧 §8 同性质）。
 b7 = next((i for i,l in enumerate(lines,1) if l.startswith("## 3.")), 10**9)
 
 def targets(line):
@@ -291,9 +293,11 @@ for f in "${FILES[@]}"; do
     size_fail=1; continue
   fi
   n="$(wc -l <"$f")"
+  # 不再认 `<!-- summary-allow-long -->`：那是 2026-10-10「一份汇总」时期的临时豁免，
+  # 实测的后果是单篇长到 2,245 行。现在超限的处置是**拆篇**，不是打标记。
   if grep -qE '^[[:space:]]*<!--[[:space:]]*summary-allow-long[[:space:]]*-->[[:space:]]*$' "$f"; then
-    printf '  · %-58s %5d 行（显式豁免：summary-allow-long）\n' "$f" "$n"
-    continue
+    printf '  ❌ %-58s %5d 行（携带已撤销的 summary-allow-long 豁免标记）\n' "$f" "$n"
+    size_fail=1; continue
   fi
   if (( n > DOC_LIMIT )); then
     printf '  ❌ %-58s %5d 行（超限 %d）\n' "$f" "$n" "$((n - DOC_LIMIT))"
