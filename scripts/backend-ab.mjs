@@ -4,7 +4,7 @@
 // 【这是什么】承接 ISSUE #93「对于本项目 wasm 与 wasm-gc target 产物分别进行性能/体积对比」。
 //   它**不涉及任何外部参照**（不是 vs fast_qr、也不是 vs moonqr）——只回答：
 //     「moon.mod 收缩为单后端 `wasm-gc` 这个决策，在体积/性能上换到了什么、代价是什么」。
-//   结论与解释见 docs/项目汇总文档.md §8.5（本节所有数字都由本脚本 + bench-backend-ab.sh 产出）。
+//   结论与解释见 docs/02-证据/03-性能与体积.md §2（本节所有数字都由本脚本 + bench-backend-ab.sh 产出）。
 //
 // 【口径纪律】（对齐 §8「只引用同一次 run 内的成对比值」）
 //   1) 体积：四档同规则 —— ① raw ② 剥 custom ③ `moon-wasm-opt -Oz` ④ 语义护栏。
@@ -185,7 +185,7 @@ const b = (n) => new Intl.NumberFormat('en-US').format(n);
 
 console.log('# 后端 A/B：`wasm`(WASI) vs `wasm-gc`（同源码，ISSUE #93）');
 console.log('');
-console.log('> 只涉及本仓库自身两个候选后端，**不含任何外部参照**；结论与解释见 docs/项目汇总文档.md §8.5。');
+console.log('> 只涉及本仓库自身两个候选后端，**不含任何外部参照**；结论与解释见 docs/02-证据/03-性能与体积.md §2。');
 console.log(`> 工具链：moon-wasm-opt（moon 自带 Binaryen）· node ${process.version} · 性能 R=${REPS} 取中位数。`);
 console.log('');
 console.log('## 一、体积（字节）');

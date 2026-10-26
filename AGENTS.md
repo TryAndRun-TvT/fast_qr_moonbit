@@ -41,7 +41,7 @@
 - 包按目录组织，每个目录一个 `moon.pkg`。
 - 公共文件统一放 `lib/`，`.mbt` 文件名可任取、按职责命名（如 ecl/version/mode/mask/module/
   qr/qr_build/qr_builder/helpers/shape/svg）；MoonBit 同包共享命名空间，**不设「入口注释文件」**
-  （公共 API 总览由 `README.md` + [docs/项目汇总文档.md](docs/项目汇总文档.md) §4/§6 承载）。
+  （公共 API 总览由 `README.md` + [代码事实基线与分层](docs/01-规格/01-代码事实基线与分层.md) §3 承载）。
 - 测试文件放**所属包目录内**，分两类，**不可混用**：
 
   | 文件 | 运行位置 | 可访问范围 |
@@ -64,7 +64,7 @@
 3. **裸魔数要具名**：有语义的常量（如固定缓冲容量）用 `const` 命名并注明来源，
    不要在代码与注释里重复裸数字。
 4. **改代码必须同步改注释**：函数改了行为而注释没改 = 制造「过期注释」。
-   判定口径与逐文件注释含量见 [docs/项目汇总文档.md](docs/项目汇总文档.md) §2.1 / §2.2。
+   判定口径与逐文件注释含量见 [代码事实基线与分层](docs/01-规格/01-代码事实基线与分层.md) §1.2 / §1.3。
 - 依赖方向无环：`lib` 可 import `lib/internal/*`，internal 永不反向 import `lib`（MoonBit 禁止 import 环）。
 
 ### 2. 依赖声明
@@ -86,7 +86,7 @@
   默认 `preferred_target = "wasm-gc"`。
 - **主推 `wasm-gc`**（实测体积更小 22%、宿主调用面三档更快），
   **`wasm`(WASI) 为并列支持的备选**（宿主面更宽：标准 `wasi_snapshot_preview1`，不要求 GC 提案）。
-  两者语义逐点相同，成对数据与选型结论见 `docs/项目汇总文档.md` §8.5/§8.6。
+  两者语义逐点相同，成对数据与选型结论见 [性能与体积](docs/02-证据/03-性能与体积.md) §2/§3。
 - 构建需显式指定包与后端：`moon build cmd/main --target wasm-gc --release`
   （模块根无包，构建需显式给包名）。
 - **`native` 后端需系统 C 编译器**（`cc` / `gcc` / `clang`）。当前环境缺失，
@@ -100,7 +100,7 @@
 ```bash
 export PATH="$HOME/.moon/bin:$PATH"
 moon fmt && moon info && moon check --deny-warn && moon test
-bash scripts/warn0073.sh   # 0073 全仓零命中（含负向自检）——见 docs/项目汇总文档.md §3.5.5
+bash scripts/warn0073.sh   # 0073 全仓零命中（含负向自检）——见 docs/01-规格/03-项目结构与构建.md §1.5
 # 后端回归（release，显式构建 lib 与 cmd/main；两个受支持后端都要过；js 已移除）
 for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/main --target $t --release; moon test --target $t; done
 ```
@@ -108,7 +108,7 @@ for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/m
 > **README 也是被测试的代码**：`README.md` 的 `mbt check` 代码块是**文档测试**
 > （经 `README.mbt.md` 符号链接被扫描），`moon check` / `moon test` 会真编译、真运行。
 > 改公共 API 而不同步改 README 示例 → **`moon test` 直接变红**。这是刻意的：
-> README 示例过去只能靠人工实测，现在由门禁兜底（见 docs/04-元/README优化-冗余清理与最佳实践.md）。
+> README 示例过去只能靠人工实测，现在由门禁兜底（见 [代码事实基线与分层](docs/01-规格/01-代码事实基线与分层.md) §3 与 `docs/04-元/README优化-冗余清理与最佳实践.md` 存根的 `并入：`）。
 
 > **push CI 已于 2026-09-14 移除**（每次推送重复全量构建+测试，资源收益不成比例）。
 > 原 CI 阶段（fmt / check / warn0073 / test / docs-link-check / test-scale / build-and-run /
@@ -143,7 +143,8 @@ for t in wasm-gc wasm; do moon build lib --target $t --release; moon build cmd/m
 
 测试文件放**所属包目录内**；单测试文件 ≤800 行（`bash scripts/test-scale.sh` 校验），超长按主题拆分。
 
-### 2. 七条铁律（详见 `docs/02-证据/S10-测试用例设计与完善roadmap.md` §5）
+### 2. 七条铁律（详见 [测试分层与数字登记处](docs/02-证据/01-测试分层与数字登记处.md) §1 与
+[证据链与变异检测](docs/02-证据/02-证据链与变异检测.md) §2）
 
 1. **黄金值必须有脚本出处**：参考值一律由 `scripts/` 下生成器在**钉版参考**
    （fast_qr commit `53e8c99`）上产出，禁止手抄、禁止「跑一遍写下自己的输出」；
@@ -182,7 +183,7 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 > 而**默认关闭**的告警（如 `0073`/`0074`）平时看不见，只能靠 `--warn-list +a` 提前发现。
 > 本仓**未钉版**（官方 CLI 只提供 `latest`/`nightly` 通道，具体版本 404），
 > 故 `setup-moonbit.sh` 采用「装 `latest` + 版本断言」把漂移显式化；判定与处置见
-> [工具链版本与特性适配评估](docs/01-规格/moonbit-工具链版本与特性适配评估.md)。
+> [项目结构与构建](docs/01-规格/03-项目结构与构建.md) §1.5（工具链升级适配清单）。
 
 ### 4. 变异检测 / 黄金值的操作纪律（v4 补充，均为实跑踩坑）
 
@@ -208,7 +209,7 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 ### 6. 覆盖率与文档门禁（v5 新增）
 
 - **T5-b 覆盖率「不下降」**：`bash scripts/coverage.sh --floor` 读取
-  `docs/02-证据/S10b-测试覆盖率报告.md` 顶部 `<!-- coverage-floor: lib_uncovered=N -->`
+  `docs/02-证据/01-测试分层与数字登记处.md` 的 `<!-- coverage-floor: lib_uncovered=N -->`
   （只按 `lib/**` 计，**不含 `cmd/*` 探针包**）。新增代码拉高未覆盖行时，
   要么补测（优先负向/契约用例），要么在报告里写明理由并更新该标记——**两条路都要评审可见**。
 - **T6-c 文档死链**：`bash scripts/docs-link-check.sh` 检查受版本控制 Markdown 的
@@ -218,24 +219,32 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 
 ## 四、文档管理
 
-> **2026-10-10 起，本仓库只保留一份文档正文**：[docs/项目汇总文档.md](docs/项目汇总文档.md)。
-> 原 67 篇分散文档（含 S1–S12b、S9 系列、移植参考）已**全部合并**为它，
-> 旧篇章保留原路径但改写为**禁止引用的存根**，正文移交 Git 提交历史。
+> **2026-10-14 起，正文按目录域组织**：入口是 [docs/README.md](docs/README.md)，
+> 正文分四个域——`docs/01-规格/`（代码事实、管线、构建）· `docs/02-证据/`（测试、性能、宿主 ABI）·
+> `docs/03-过程/`（发布、移植）· `docs/04-元/`（门禁、历史决策、边界），共 12 篇，**每篇 ≤800 行**。
+>
+> 沿革：原 67 篇分散文档于 2026-10-10 被**合并**为单一 `项目汇总文档.md`（2,245 行），
+> 2026-10-14 按 ISSUE #87 的指正**按域重新拆分**（单篇 2,245 行既超限、又把规格式正文与历史修订混在一处）。
+> 被合并的 67 篇与单一汇总文档都保留原路径、改写为**禁止引用的存根**，正文移交 Git 提交历史。
 
 ### 4.1 硬约定
 
-- **正文只写一处**：新增结论**优先写进** [docs/项目汇总文档.md](docs/项目汇总文档.md) 的对应章节，
-  **不要再新开篇章**。旧库里有 22 篇是同一主题的连续修订，读者无法判断哪份是现行口径——
-  多份副本正是漂移的来源。
-- **不要新建子目录 / 域首页**：`docs/**` 除 `docs/README.md`（入口）外**不得**出现 `README.md`。
-- **汇总文档不受 800 行限制**：其头部带 `<!-- summary-allow-long -->`，`docs-consistency.sh` ④
-  识别该标记后豁免。**其他文件仍 ≤800 行**。
+- **按域分篇，不按「一次修订」分篇**：新增结论**优先写进已有篇**的对应小节；
+  只有当确实出现一整类新的读者意图时，才在**该域内**加一篇（编号顺延），并在
+  [docs/README.md](docs/README.md) §0 的读者路径里登记。旧库里有 22 篇是同一主题的连续修订，
+  读者无法判断哪份是现行口径——**多份副本正是漂移的来源**。
+- **单篇 ≤800 行，没有豁免**：`docs-consistency.sh` ④ 校验。超限就按主题**同域拆篇**；
+  `<!-- summary-allow-long -->` 豁免已于 2026-10-14 撤销（它曾让单篇长到 2,245 行），
+  携带该标记的一律判红。
+- **不要新建域首页**：`docs/**` 除 `docs/README.md`（入口）外**不得**出现 `README.md`；
+  域的介绍写在入口的读者路径表与各篇状态头的 `索引：` 字段里。
 - **死链零容忍**：相对链接必须可达（`bash scripts/docs-link-check.sh`）。
 - **章节引用必须存在**：`S<N>x §M` 与 `[标签](X.md) §M` 两种写法都须在被引篇目找到该编号标题
   （`bash scripts/docs-ref-check.sh`）。
 - **README 正文改 `README.md`，不要改 `README.mbt.md`**：后者是符号链接。
   `README.md` 里的 `mbt check` 示例会被 `moon test` 真编译真运行。
-- **改公共 API 必须同步 README 示例与汇总文档 §4**：否则 `moon test` 变红（文档测试即门禁）。
+- **改公共 API 必须同步 README 示例与
+  [代码事实基线与分层](docs/01-规格/01-代码事实基线与分层.md) §3**：否则 `moon test` 变红（文档测试即门禁）。
 - **不要在 README 里写会被写死的计数**（用例数 / 文件数 / 链接条数）：它们随实现漂移。
   需要数字时指向**登记处**（见 §4.2）或实跑命令。
 - **发布状态不写死具体版本号**：写「已发布」+ 指向 mooncakes 版本页。
@@ -247,8 +256,8 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 
 | 数字 | 唯一登记处 | 门禁 |
 |------|-----------|------|
-| 测试用例计数 | `docs/项目汇总文档.md` §7.2 的 `<!-- test-count: N -->` | `docs-consistency.sh` ② 与 `moon test` 实跑比对 |
-| 覆盖率地板 | `docs/项目汇总文档.md` §7.2 的 `<!-- coverage-floor: lib_uncovered=N -->` | `coverage.sh --floor` |
+| 测试用例计数 | `docs/02-证据/01-测试分层与数字登记处.md` 的 `<!-- test-count: N -->` | `docs-consistency.sh` ② 与 `moon test` 实跑比对 |
+| 覆盖率地板 | `docs/02-证据/01-测试分层与数字登记处.md` 的 `<!-- coverage-floor: lib_uncovered=N -->` | `coverage.sh --floor` |
 | 版本号 | `moon.mod` 的 `version`（README **不得**写死「发布状态为 X.Y.Z」） | `docs-consistency.sh` ②b |
 | 索引篇数与行数 | `scripts/docs-index.sh`（生成物；`--write` 更新、`--verify` 校验，**禁止手改**） | `docs-index.sh --verify` |
 
@@ -263,6 +272,8 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
   ① 被引篇目集合用 `git ls-files docs`（**整目录递归**），不用 `docs/*.md`（会漏子目录，导致映射整体为空＝假绿）；
   ② 路径式还须检查外层目录级写法（漏写 `01-规格/` 等前缀即悬空）；
   ③ `已失效` 篇**不得**当「已删篇」跳过——它指「前提不成立」，**不等于文件不存在**，仍可被 § 引用。
+  ④ 节号是**篇内序号**：篇内 `§1` / `§1.2` 来自该篇 H2/H3 标题；跨篇引用写成
+  「`[标签](相对路径.md) §N`」，门禁会回查被引篇确有该编号标题（**拆分/挪节后必须同步改引用**）。
 - `bash scripts/docs-index.sh --verify`——索引 §3 清单与实跑一致（生成物，禁止手改）。
 
 **门禁纪律**：
@@ -275,15 +286,18 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 
 ### 4.3 存根篇（`状态 = 禁止引用`）
 
-已合并的 67 篇保留原路径，头部形如：
+两批存根：① 2026-10-10 被合并的 67 篇；② 2026-10-14 被拆分的单一汇总文档
+（[docs/项目汇总文档.md](docs/项目汇总文档.md)，其状态头下方带**旧节 → 新篇对照表**）。
+头部形如：
 
 ```markdown
 > **状态**：禁止引用　｜　日期：YYYY-MM-DD　｜　索引：[docs/README.md](../README.md) §3（合并存根）
-> 并入：[项目汇总文档](./项目汇总文档.md) `§N …`
+> 并入：[docs/README.md](../README.md) §0 的读者路径表（正文已按目录域拆成 N 篇）
 ```
 
 - **存在意义**：让既有外部引用（Issue / PR / 提交信息）落到一个**明确说「别引用我」**的落点，而不是 404。
-- **不得**被当作口径引用；要读原文用 `git show <合并前的提交>:<路径>`。
+- **不得**被当作口径引用；要读原文用 `git show <合并/拆分前的提交>:<路径>`。
+- 存根的 `并入：` 指向**现行篇**，不指向历史文档里的旧章节号。
 - **新增存根**须同步 `docs/README.md` §3 清单（由 `docs-index.sh --write` 生成）。
 
 ### 4.4 链接纪律
@@ -304,7 +318,7 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 
 ## 五、参考
 
-- 项目文档索引：[docs/README.md](docs/README.md)（**全量清单 + 按读者路径**）→
+- 项目文档索引：[docs/README.md](docs/README.md)（**按域导航 + 读者路径 + 全量清单**）→
   [README.md](README.md)「文档索引」表（落地页入口；`README.mbt.md` 为其符号链接）。
 - MoonBit 技能库：<https://github.com/moonbitlang/skills>
 - MoonBit 构建系统：<https://docs.moonbitlang.com/zh-cn/latest/toolchain/moon/tutorial.html>

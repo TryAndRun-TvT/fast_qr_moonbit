@@ -102,5 +102,5 @@ console.log('\n=== wasm(WASI) 缓解：周期性 reload() 重建 Instance ===');
     `末轮 ${rss[rss.length - 1]}MB vs 第 2 轮 ${rss[1]}MB`);
 }
 
-console.log(`\n结论: ${fails === 0 ? '内存行为符合 §15.9.4 的描述 ✅' : `${fails} 条不符 ❌（复核 docs/项目汇总文档.md §15.9.4）`}`);
+console.log(`\n结论: ${fails === 0 ? '内存行为符合 §15.9.4 的描述 ✅' : `${fails} 条不符 ❌（复核 docs/02-证据/04-宿主ABI与下游适配.md §3.4）`}`);
 process.exit(fails === 0 ? 0 : 1);

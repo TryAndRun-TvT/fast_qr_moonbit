@@ -114,5 +114,5 @@ console.log('\n=== D 段：负向断言 ===');
     `长度 ${w.qr_svg(CASES[0]).length} B`);
 }
 
-console.log(`\n结论: ${fails === 0 ? '全部断言通过 ✅' : `${fails} 条断言失败 ❌`}（判据来源 docs/项目汇总文档.md §15.9）`);
+console.log(`\n结论: ${fails === 0 ? '全部断言通过 ✅' : `${fails} 条断言失败 ❌`}（判据来源 docs/02-证据/04-宿主ABI与下游适配.md §3）`);
 process.exit(fails === 0 ? 0 : 1);

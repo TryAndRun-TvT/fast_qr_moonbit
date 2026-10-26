@@ -131,7 +131,7 @@ console.log('');
 console.log(`> 形态：每份产物**一次实例化 → 反复调用** \`run(point, iters)\`；同进程内交替，每点 R=${REPS} 轮取中位。`);
 console.log('> 输入 `https://example.com/`（20B）、ECL **H**、强制版本 V03/V10/V40、mask 自动择优。');
 console.log('> **口径偏差必须写进 note**：无「指定版本」入口的实现实际走自动最小版本，');
-console.log('> 其 V10/V40 行**不代表大矩阵成本**，不能与强制版本组排序混读（见 docs/项目汇总文档.md §8.7）。');
+console.log('> 其 V10/V40 行**不代表大矩阵成本**，不能与强制版本组排序混读（见 docs/02-证据/03-性能与体积.md §4）。');
 console.log('');
 for (const r of rows) {
   const im = r.impl;
