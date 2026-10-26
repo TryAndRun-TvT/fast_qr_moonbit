@@ -1,0 +1,51 @@
+/// 单库基准驱动（本文件是**模板**，由 `scripts/bench-ecosystem.sh` 生成实例）：
+///   `run(point_sel, iters) -> Int`
+///   point_sel: 0=V03 / 1=V10 / 2=V40（固定输入 `https://example.com/`、ECL H、强制版本、mask 自动择优）
+///
+/// 为什么模板是**单文件**（而不是放在 `cmd/bench/` 下带 `moon.pkg` 的目录）：
+///   带 `moon.pkg` 的目录会被本模块的 `moon check` / `moon build` 当成真包扫进来，
+///   而模板里 `@FILE@` 与 import 都是待替换的占位 —— 会直接把仓库门禁砸红。
+///   单文件、无 `moon.pkg` 的目录不构成包，`moon check` 完全不看它。
+///
+/// 各实现只替换 `build_once`；迭代循环、消费口径、导出面统一，保证跨库同口径。
+/// 计时由宿主（Node）做，wasm 内部不含纳秒钟。
+
+///|
+const INPUT : String = "https://example.com/"
+
+///|
+fn ver_of(sel : Int) -> Int {
+  match sel {
+    0 => 3
+    1 => 10
+    _ => 40
+  }
+}
+
+///|
+/// 统一消费口径：边长 + 三个固定格（左上 / 右下 / 中心）。
+/// 跨库**不求数值相同**（mask/实现不同），只求同一套消费，防死代码消除。
+fn sample(sz : Int, get : (Int, Int) -> Int) -> Int {
+  sz + get(0, 0) + get(sz - 1, sz - 1) + get(sz / 2, sz / 2)
+}
+
+//@BUILD_ONCE@
+
+///|
+/// 宿主调用面：一次实例化后反复调用本入口。输入是**模块内常量**，
+/// 故两后端的字符串传参路径差异不进入计时。
+pub fn run(sel : Int, iters : Int) -> Int {
+  let ver = ver_of(sel)
+  let mut cs = 0
+  let mut i = 0
+  while i < iters {
+    cs = cs + build_once(ver)
+    i = i + 1
+  }
+  cs
+}
+
+///|
+fn main {
+  println("MIN=\{run(0, 1)}")
+}
