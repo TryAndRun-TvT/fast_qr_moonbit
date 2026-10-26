@@ -1,0 +1,42 @@
+// 分阶段探针模板：由 scripts/bench-ecosystem-probe.sh 生成实例（单文件、无 moon.pkg，理由同
+// bench-ecosystem-tmpl/bench.mbt.tmpl）。
+//
+// 【回答什么问题】§4 生态横向表只给出**总量**，回答不了「moon-qrcode 为什么在 V03 更快、
+// 在 V40 更慢」。本探针把本库管线切成 4 个**累计阶段**，并对每个实现补充「路径开关」，
+// 用**增量**定位差异落在哪一层。
+//
+// 阶段（本库）：0=编码+RS 交织，1=+建矩阵/放置，2=+8 轮掩码择优，3=+装配(Module 容器)
+// 路径（两侧）：A=自动选掩码（库默认），B=固定掩码（跳过 8 轮择优）
+//   ⇒ B 的耗时差 = 「7 轮额外评分」的成本，用于对比两套评分器。
+//
+// 导出：stage(sel, stage, iters) / pathA(sel, iters) / pathB(sel, iters)
+// 消费口径与 bench-ecosystem-tmpl 一致（边长 + 三格采样），防死代码消除。
+
+///|
+const INPUT : String = "https://example.com/"
+
+///|
+fn ver_of(sel : Int) -> Int {
+  match sel {
+    0 => 3
+    1 => 10
+    _ => 40
+  }
+}
+
+///|
+fn sample(sz : Int, get : (Int, Int) -> Int) -> Int {
+  sz + get(0, 0) + get(sz - 1, sz - 1) + get(sz / 2, sz / 2)
+}
+
+//@PROBE@
+
+///|
+pub fn run(sel : Int, iters : Int) -> Int {
+  pathA(sel, iters)
+}
+
+///|
+fn main {
+  println("MIN=\{run(0, 1)}")
+}
