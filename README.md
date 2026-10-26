@@ -161,6 +161,7 @@ moon run   cmd/main               # 运行 CLI 演示（终端字符画 + SVG）
 moon test                         # 运行单元/快照/文档测试（两后端均通过）
 
 bash scripts/bench-backend-ab.sh  # 后端 A/B：wasm-gc vs wasm(WASI)（同源码，体积+两条性能口径）
+bash scripts/bench-ecosystem.sh   # 生态横向：mooncakes 上 QR 库同表排序（双后端）
 ```
 
 提交前**必须**跑一次本地一键门禁（**没有 push CI**，2026-09-14 移除）：
@@ -182,6 +183,10 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
   复跑 `bash scripts/bench-host.sh`（宿主调用面，**主口径**）。
 - **性能 vs 生态 `moonqr`**：全程快 **2.7–4.3×**（同 run 比值；同输入 / ECL H / 强制版本 / 自动择优）。
   复跑 `bash scripts/bench-moonqr.sh`（moon CLI 直调，钉版 `moonqr@0.2.0`）。
+- **生态横向（同语言的所有 QR 库）**：强制版本组内 V40H 从 3.9 ms 到 20.9 ms（**跨实现 5.3×**）；
+  本仓库在 V10/V40 是组内最快，V03 略慢于小矩阵专精的实现（0.66× 那侧）。
+  `wasm-gc` 在 5 个实现、3 个基准点上**全部不慢于** WASI。
+  复跑 `bash scripts/bench-ecosystem.sh`（统一模板驱动、Node 同进程交替；钉版见 `scripts/ecosystem-pins.sh`）。
 - **体积 vs fast_qr**：库对库对称锚点 **≈0.65×**（本仓库更小）；差距大头是**运行时地板**，非 QR 实现。
   复跑 `bash scripts/bench-size.sh`（口径 = `cmd/qr-min` 纯库调用探针）。
 - **后端 A/B（本仓库自身）**：同一份源码编成 `wasm-gc` vs `wasm`(WASI)——
