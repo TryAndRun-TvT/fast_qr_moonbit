@@ -271,7 +271,11 @@ fi
 # ── ③c 无子目录 README（不新建「索引的索引」）──────────────────────────────
 echo
 echo "-- ③c 无子目录 README（AGENTS.md §四 准入 4）"
-submd="$(git ls-files docs | grep -E '\.md$' | grep -E '(^|/)README\.md$' | grep -vx 'docs/README\.md' || true)"
+# 必须 `-z` + `core.quotepath=false`：路径含中文时，`git ls-files` 默认输出**八进制转义并加引号**
+# 的行（如 `"docs/04-\345\205\203/README.md"`），`grep -E '(^|/)README\.md$'` 会因结尾的引号
+# 而**永远不命中**——即「子目录 README」这项断言形同虚设（负向注入照样绿，2026-10-14 实测）。
+submd="$(git -c core.quotepath=false ls-files -z docs \
+  | tr '\0' '\n' | grep -E '\.md$' | grep -E '(^|/)README\.md$' | grep -vx 'docs/README\.md' || true)"
 if [[ -n "$submd" ]]; then
   printf '  ❌ 发现子目录 README（「索引的索引」）：\n'
   sed 's/^/       /' <<<"$submd"
