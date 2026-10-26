@@ -48,6 +48,8 @@ const FAST_JS = arg('--fast', process.env.FAST_QR_PKG ? process.env.FAST_QR_PKG 
 const MOONRUN = arg('--moonrun', process.env.MOONRUN || 'moonrun');
 const BENCH_WASM = arg('--bench', process.env.MOON_GC_BENCH_WASM || null);
 const REPS = Number(arg('--reps', '3'));
+// `--json`：只输出结构化结果（供 scripts/perf 汇总成图表数据源），不打印人读表格。
+const AS_JSON = process.argv.includes('--json');
 const POINTS = (arg('--points', 'V03,V10,V40')).split(',').filter(Boolean);
 const ITERS = Object.fromEntries(
   (arg('--iters', '2000,400,40')).split(',').map((v, i) => [POINTS[i], Number(v)]),
@@ -239,33 +241,36 @@ const gc = await loadMoonGc(MOON_GC_WASM);
 let fast = null;
 if (FAST_JS) { fast = require(FAST_JS); }
 
-console.log('# S9p 宿主调用面基准：**JS 反复把参数传给 wasm**（单 Node 进程、单 Instance）');
-console.log('');
-console.log(`> MoonBit = \`cmd/host-probe\`（\`foreign_library\`，JS String Builtins \`stringref\` 传参）；`);
-console.log(`> 宿主形态：一次 \`compile\` + 一次 \`Instance\`，随后 for i in 0..N 调 \`qr_generate(INPUT, ver)\`。`);
-if (fast) console.log('> fast_qr = wasm-bindgen 胶水直调 `qr_with(content, ecl, version)`（调用形态对称）。');
-console.log(
-  '> 输入 `' + INPUT + '`（20B）、ECL H、强制 V03/V10/V40、mask 自动择优；R=' + REPS +
-    (REPS >= 5 ? ' 的主数为**中位数**' : ' 取最小（R<5，见下方口径注）') + '。',
-);
-console.log('> **统计口径（S9q）**：一次 R 轮 = 一个样本；本表同时报出 R=1 口径的 min↔max 离散，');
-console.log('> 读者据此判断数字可信位数。单次 build 越便宜，宿主抖动占比越高（V03H 离散最大）。');
-console.log(`> wasm-gc 传参技术路径：\`builtins:["js-string"]\` + \`_\` 命名空间字符串常量导入（${gc.stringConstants.length} 条）。`);
-console.log('');
-
+// 主数口径（S9q）：R≥5 报中位数，否则回退最小值。
 const MAIN = REPS >= 5 ? 'median' : 'best';
 const MAIN_LABEL = REPS >= 5 ? '中位数' : '最小';
-console.log(
-  '| 点 | N | 宿主传参 `qr_generate` (ms/次, ' + MAIN_LABEL + ') | R=1 离散 | 同实例 `qr_checksum` (ms/次) | 传参成本 (ms/次) |' +
-    (fast ? ' fast_qr `qr_with` (ms/次, ' + MAIN_LABEL + ') | fast/ours |' : ''),
-);
-console.log('|----|---:|---------------------------------------:|---------:|------------------------------:|-----------------:|' + (fast ? '-------------------------------:|----------:|' : ''));
-
 const rows = [];
 let alignCliOk = true;
 let alignBatchOk = true;
 let alignFastOk = true;
 let cliAvailable = false;
+
+if (!AS_JSON) {
+  console.log('# S9p 宿主调用面基准：**JS 反复把参数传给 wasm**（单 Node 进程、单 Instance）');
+  console.log('');
+  console.log(`> MoonBit = \`cmd/host-probe\`（\`foreign_library\`，JS String Builtins \`stringref\` 传参）；`);
+  console.log(`> 宿主形态：一次 \`compile\` + 一次 \`Instance\`，随后 for i in 0..N 调 \`qr_generate(INPUT, ver)\`。`);
+  if (fast) console.log('> fast_qr = wasm-bindgen 胶水直调 `qr_with(content, ecl, version)`（调用形态对称）。');
+  console.log(
+    '> 输入 `' + INPUT + '`（20B）、ECL H、强制 V03/V10/V40、mask 自动择优；R=' + REPS +
+      (REPS >= 5 ? ' 的主数为**中位数**' : ' 取最小（R<5，见下方口径注）') + '。',
+  );
+  console.log('> **统计口径（S9q）**：一次 R 轮 = 一个样本；本表同时报出 R=1 口径的 min↔max 离散，');
+  console.log('> 读者据此判断数字可信位数。单次 build 越便宜，宿主抖动占比越高（V03H 离散最大）。');
+  console.log(`> wasm-gc 传参技术路径：\`builtins:["js-string"]\` + \`_\` 命名空间字符串常量导入（${gc.stringConstants.length} 条）。`);
+  console.log('');
+
+  console.log(
+    '| 点 | N | 宿主传参 `qr_generate` (ms/次, ' + MAIN_LABEL + ') | R=1 离散 | 同实例 `qr_checksum` (ms/次) | 传参成本 (ms/次) |' +
+      (fast ? ' fast_qr `qr_with` (ms/次, ' + MAIN_LABEL + ') | fast/ours |' : ''),
+  );
+  console.log('|----|---:|---------------------------------------:|---------:|------------------------------:|-----------------:|' + (fast ? '-------------------------------:|----------:|' : ''));
+}
 
 for (const pt of POINTS) {
   const n = ITERS[pt];
@@ -282,8 +287,10 @@ for (const pt of POINTS) {
 
   let fastLine = '';
   let ratio = '';
+  let fastMs = null;
   if (fast) {
     const tf = timeFast(fast, pt, n, REPS);
+    fastMs = tf[MAIN];
     ratio = (tf[MAIN] / t[MAIN]).toFixed(3) + 'x';
     fastLine = ` ${tf[MAIN].toFixed(4)} |`;
     // ALIGN-FAST：矩阵逐位对齐（只做一次，与计时正交）
@@ -291,33 +298,38 @@ for (const pt of POINTS) {
     if (rowsFast.length !== Math.round(Math.sqrt(rowsFast.length))) alignFastOk = false;
   }
 
-  rows.push({ pt, n, t, tc, single, cli, ratio });
+  rows.push({ pt, n, t, tc, single, cli, ratio, fast: fastMs });
+  if (!AS_JSON) {
+    console.log(
+      `| ${POINT_LABEL[pt]} | ${n} | ${t[MAIN].toFixed(4)} | ±${(t.disp * 100).toFixed(1)}% | ${tc[MAIN].toFixed(4)} | ${(t[MAIN] - tc[MAIN]).toFixed(4)} |${fastLine} ${ratio} |`,
+    );
+  }
+}
+
+if (!AS_JSON) {
+  // ---- S9q 口径注：把「统计离散」与「固定项偏高」两个观察直接写在输出里 ----
+  console.log('');
+  console.log('## 口径注（S9q：统计差异与取平均）');
+  if (REPS < 5) {
+    console.log(`- ⚠️ R=${REPS} < 5：主数回退为「R 轮取最小」，**不报中位数**；V03H 类廉价点单轮最坏可偏离 +15%（S9q 实测）。`);
+  }
+  console.log('- **一次 R 轮 = 一个样本**：表中「R=1 离散」= 本次 run 内 R 个单轮样本的 (max−min)/中位数，');
+  console.log('  即「若只看一次 run 会引入多大误差」；该值**不随 R 增大而消失**（R 越大越能覆盖更极端的轮次）。');
+  console.log('- **不是白噪声**：S9q 实测 V03H 轮次序列 lag-1 自相关 r1≈0.68（热/频漂移），');
+  console.log('  故「同一进程内多跑几轮」的边际收益低于「跨进程/跨时刻重抽样」——R 只能压采样下限，不能压漂移。');
+  console.log('- **绝对毫秒不可跨机比较**：S9q 同机受控对照显示，CPU 满载竞争可把 V03H 抬高 ≈1.45×、V40H ≈1.50×；');
+  console.log('  本表数字**只与同一次 run 内的成对比值配套解读**（见 docs/S9q 与 S9h）。');
+
+  console.log('');
+  console.log('## 护栏');
+  console.log(`- ALIGN-BATCH（同一实例重复调用结果恒定）：${alignBatchOk ? '✅' : '❌'}`);
   console.log(
-    `| ${POINT_LABEL[pt]} | ${n} | ${t[MAIN].toFixed(4)} | ±${(t.disp * 100).toFixed(1)}% | ${tc[MAIN].toFixed(4)} | ${(t[MAIN] - tc[MAIN]).toFixed(4)} |${fastLine} ${ratio} |`,
+    `- ALIGN-CLI（宿主面 vs \`cmd/bench <点> 1\` checksum 逐点相同）：${
+      cliAvailable ? (alignCliOk ? '✅' : '❌') : '（未提供 --bench，跳过）'
+    }`,
   );
 }
 
-// ---- S9q 口径注：把「统计离散」与「固定项偏高」两个观察直接写在输出里 ----
-console.log('');
-console.log('## 口径注（S9q：统计差异与取平均）');
-if (REPS < 5) {
-  console.log(`- ⚠️ R=${REPS} < 5：主数回退为「R 轮取最小」，**不报中位数**；V03H 类廉价点单轮最坏可偏离 +15%（S9q 实测）。`);
-}
-console.log('- **一次 R 轮 = 一个样本**：表中「R=1 离散」= 本次 run 内 R 个单轮样本的 (max−min)/中位数，');
-console.log('  即「若只看一次 run 会引入多大误差」；该值**不随 R 增大而消失**（R 越大越能覆盖更极端的轮次）。');
-console.log('- **不是白噪声**：S9q 实测 V03H 轮次序列 lag-1 自相关 r1≈0.68（热/频漂移），');
-console.log('  故「同一进程内多跑几轮」的边际收益低于「跨进程/跨时刻重抽样」——R 只能压采样下限，不能压漂移。');
-console.log('- **绝对毫秒不可跨机比较**：S9q 同机受控对照显示，CPU 满载竞争可把 V03H 抬高 ≈1.45×、V40H ≈1.50×；');
-console.log('  本表数字**只与同一次 run 内的成对比值配套解读**（见 docs/S9q 与 S9h）。');
-
-console.log('');
-console.log('## 护栏');
-console.log(`- ALIGN-BATCH（同一实例重复调用结果恒定）：${alignBatchOk ? '✅' : '❌'}`);
-console.log(
-  `- ALIGN-CLI（宿主面 vs \`cmd/bench <点> 1\` checksum 逐点相同）：${
-    cliAvailable ? (alignCliOk ? '✅' : '❌') : '（未提供 --bench，跳过）'
-  }`,
-);
 if (!alignBatchOk) {
   console.error('\n❌ 同一实例重复调用结果不恒定。');
   process.exit(1);
@@ -326,4 +338,31 @@ if (cliAvailable && !alignCliOk) {
   console.error('\n❌ 宿主面与 CLI 面 checksum 不一致；两侧不是同一计算。');
   process.exit(1);
 }
+if (AS_JSON) {
+  // 结构化输出：`points[]` 每项 = 一点的两侧单次调用耗时（ms/次，与 --reps 口径一致）与成对比值。
+  // 供 scripts/perf/data.mjs 汇总成图表数据源；不打印人读表格，便于 `| jq` 直接消费。
+  console.log(
+    JSON.stringify(
+      {
+        reps: REPS,
+        main: MAIN === 'median' ? 'median' : 'min',
+        points: rows.map((r) => ({
+          point: POINT_LABEL[r.pt],
+          n: r.n,
+          ours: r.t[MAIN],
+          oursDisp: r.t.disp,
+          fast: r.fast,
+          fastOverOurs: r.fast === null ? null : r.fast / r.t[MAIN],
+          checksum: r.single,
+        })),
+        guards: { batch: alignBatchOk, cli: cliAvailable ? alignCliOk : null, fast: alignFastOk },
+      },
+      null,
+      2,
+    ),
+  );
+  if (!alignBatchOk || (cliAvailable && !alignCliOk)) process.exit(1);
+  process.exit(0);
+}
+
 console.log('\n✅ 宿主调用面基准完成。');

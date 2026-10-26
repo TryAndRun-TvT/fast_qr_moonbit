@@ -23,6 +23,7 @@
 # 用法:
 #   bash scripts/bench-size.sh                 # 全流程（环境 + 构建 + 体积对比）
 #   bash scripts/bench-size.sh --no-build      # 跳过构建（产物已就绪，只量测；探针缺则自动补编）
+#   bash scripts/bench-size.sh --json          # 只输出结构化结果（供 scripts/perf 汇总成图表数据源）
 #
 # 产物路径可用环境变量覆盖：FAST_QR_WASM_DIR / MOON_GC_BENCH_WASM / MOON_GC_MAIN_WASM / MOON_WASM_OPT
 set -euo pipefail
@@ -44,7 +45,17 @@ MOON_GC_HELLO_WASM="${MOON_GC_HELLO_WASM:-$ROOT/moonbit_hello_probe/hello-gc.was
 MOON_WASM_OPT="${MOON_WASM_OPT:-$HOME/.moon/bin/moon-wasm-opt}"
 MOONRUN="${MOONRUN:-$(command -v moonrun || echo "$HOME/.moon/bin/moonrun")}"
 
-if [[ "${1:-}" != "--no-build" ]]; then
+MODE_JSON=0
+NO_BUILD=0
+for a in "$@"; do
+  case "$a" in
+    --no-build) NO_BUILD=1 ;;            # 跳过构建（产物已就绪，只量测）
+    --json) MODE_JSON=1 ;;               # 结构化输出（交给 wasm-size.mjs）
+    *) echo "未知参数: $a" >&2; exit 2 ;;
+  esac
+done
+
+if [[ "$NO_BUILD" == 0 ]]; then
   echo "=== [1/4] fast_qr-wasm 环境 ==="
   bash "$SCRIPT_DIR/setup-fast-qr-wasm-env.sh"
   echo "=== [2/4] 构建 fast_qr qr_with nodejs 产物 ==="
@@ -190,4 +201,5 @@ node "$SCRIPT_DIR/wasm-size.mjs" \
   --moon-gc-hello-wasm "$MOON_GC_HELLO_WASM" \
   --moon-gc-qrmin-wasm "$MOON_GC_QRMIN_WASM" \
   --moonrun "$MOONRUN" \
-  --wasm-opt "$MOON_WASM_OPT"
+  --wasm-opt "$MOON_WASM_OPT" \
+  $([[ "$MODE_JSON" == "1" ]] && echo --json)

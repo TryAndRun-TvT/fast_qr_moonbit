@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 314" width="100%" role="img" aria-label="双后端宿主调用面：gc/wasi 单次调用比（&lt; 1 = wasm-gc 更快）" shape-rendering="crispEdges">
+<title>双后端宿主调用面：gc/wasi 单次调用比（&lt; 1 = wasm-gc 更快）</title>
+<rect width="720" height="314" fill="#ffffff"/>
+<text x="0" y="14" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2328">双后端宿主调用面：gc/wasi 单次调用比（&lt; 1 = wasm-gc 更快）</text>
+<g transform="translate(0,40)">
+<line x1="56.0" y1="192.0" x2="570.0" y2="192.0" stroke="#d8dee4" stroke-width="1"/>
+<text x="48.0" y="196.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">0.61</text>
+<line x1="56.0" y1="152.5" x2="570.0" y2="152.5" stroke="#d8dee4" stroke-width="1"/>
+<text x="48.0" y="156.5" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">0.72</text>
+<line x1="56.0" y1="113.0" x2="570.0" y2="113.0" stroke="#d8dee4" stroke-width="1"/>
+<text x="48.0" y="117.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">0.84</text>
+<line x1="56.0" y1="73.5" x2="570.0" y2="73.5" stroke="#d8dee4" stroke-width="1"/>
+<text x="48.0" y="77.5" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">0.95</text>
+<line x1="56.0" y1="34.0" x2="570.0" y2="34.0" stroke="#d8dee4" stroke-width="1"/>
+<text x="48.0" y="38.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="end">1.06</text>
+<line x1="56.0" y1="55.2" x2="570.0" y2="55.2" stroke="#0b6bcb" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="576.0" y="59.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#0b6bcb" text-anchor="start">= 1.0</text>
+<text x="56.0" y="208.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V03H</text>
+<text x="313.0" y="208.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V10H</text>
+<text x="570.0" y="208.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V40H</text>
+<polyline points="56.0,95.7 313.0,138.4 570.0,168.0" fill="none" stroke="#8c959f" stroke-width="2"/>
+<circle cx="56.0" cy="95.7" r="3.5" fill="#8c959f"/>
+<text x="56.0" y="87.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#8c959f" text-anchor="middle">0.885×</text>
+<circle cx="313.0" cy="138.4" r="3.5" fill="#8c959f"/>
+<text x="313.0" y="130.4" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#8c959f" text-anchor="middle">0.764×</text>
+<circle cx="570.0" cy="168.0" r="3.5" fill="#8c959f"/>
+<text x="570.0" y="160.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#8c959f" text-anchor="middle">0.680×</text>
+<text x="58.0" y="16.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#8c959f" text-anchor="start">wasm-gc / wasm(WASI)</text>
+</g>
+<text x="0" y="288" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#59636e">这是宿主嵌入库的真实形态（一次实例化 + 反复带参调用），选型以它为准。</text>
+<text x="0" y="304" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#59636e">数据源 scripts/perf/data.mjs · L3 历史单次记录（来源：性能与体积篇，未在本轮重测） · 复跑 bash scripts/bench-backend-ab.sh（第二节）</text>
+</svg>
