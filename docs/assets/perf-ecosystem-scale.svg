@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" width="100%" role="img" aria-label="同语言生态：三个版本点的相对倍率（本仓库 = 1.0）" shape-rendering="crispEdges">
+<title>同语言生态：三个版本点的相对倍率（本仓库 = 1.0）</title>
+<rect width="720" height="286" fill="#ffffff"/>
+<text x="0" y="14" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2328">同语言生态：三个版本点的相对倍率（本仓库 = 1.0）</text>
+<g transform="translate(0,40)">
+<text x="292.7" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V03H</text>
+<text x="434.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V10H</text>
+<text x="575.3" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="middle">V40H</text>
+<line x1="216.0" y1="20.0" x2="216.0" y2="180.0" stroke="#8c959f" stroke-width="1"/>
+<rect x="222.0" y="22.0" width="52.3" height="15.0" fill="#8c959f" rx="2"/>
+<text x="280.3" y="33.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">0.66×</text>
+<rect x="363.3" y="41.0" width="130.8" height="15.0" fill="#e6eaef" rx="2"/>
+<text x="500.1" y="52.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">1.65×</text>
+<rect x="504.7" y="60.0" width="151.4" height="15.0" fill="#e6eaef" rx="2"/>
+<text x="662.0" y="71.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">1.91×</text>
+<text x="210.0" y="35.5" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">allenli178/moon-qrcode</text>
+<rect x="222.0" y="91.0" width="195.8" height="15.0" fill="#8c959f" rx="2"/>
+<text x="423.8" y="102.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">2.47×</text>
+<rect x="363.3" y="110.0" width="395.5" height="15.0" fill="#e6eaef" rx="2"/>
+<text x="764.8" y="121.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">4.99×</text>
+<rect x="504.7" y="129.0" width="424.0" height="15.0" fill="#e6eaef" rx="2"/>
+<text x="934.7" y="140.7" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="400" fill="#59636e" text-anchor="start">5.35×</text>
+<text x="210.0" y="104.5" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="end">naoto24kawa/moonqr</text>
+</g>
+<text x="0" y="260" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#59636e">&gt; 1 = 比本仓库慢。小矩阵专精的实现（0.66×）随版本翻上去，单点排名不可外推。</text>
+<text x="0" y="276" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#59636e">数据源 scripts/perf/data.mjs · L3 历史单次记录（来源：性能与体积篇，未在本轮重测） · 复跑 bash scripts/bench-ecosystem.sh</text>
+</svg>

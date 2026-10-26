@@ -27,6 +27,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.moon/bin:$PATH"
 
+# 工具链不在 PATH 时必须**显式失败并指明真实原因**：否则 `moon: command not found` 会被
+# 下面的分歧归因误读成「工具链版本漂移」——一个看似可信的替罪羊（AGENTS.md §四.2 门禁纪律）。
+if ! command -v moon >/dev/null 2>&1; then
+  echo "❌ 未找到 moon：$HOME/.moon/bin 不在 PATH 或工具链未安装（先 bash scripts/setup-moonbit.sh）。"
+  echo "   本阶段**没有执行**，不是因为格式有问题。"
+  exit 1
+fi
+
 log="$(mktemp)"
 if moon fmt --check >"$log" 2>&1; then
   echo "✅ moon fmt --check 通过"

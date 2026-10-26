@@ -260,6 +260,7 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 
 | 数字 | 唯一登记处 | 门禁 |
 |------|-----------|------|
+| **性能/体积数字**（图表与正文引用） | `scripts/perf/data.mjs`（含批次、采信层 L1/L2/L3） | `perf-charts.sh`（图 = 数据源的派生物） |
 | 测试用例计数 | `docs/02-证据/01-测试分层与数字登记处.md` 的 `<!-- test-count: N -->` | `docs-consistency.sh` ② 与 `moon test` 实跑比对 |
 | 覆盖率地板 | `docs/02-证据/01-测试分层与数字登记处.md` 的 `<!-- coverage-floor: lib_uncovered=N -->` | `coverage.sh --floor` |
 | 版本号 | `moon.mod` 的 `version`（README **不得**写死「发布状态为 X.Y.Z」） | `docs-consistency.sh` ②b |
@@ -310,7 +311,8 @@ bash scripts/toolchain-probe.sh       # 工具链版本 + **全部**告警（含
 |----------|------|---------|
 | `README.md` → `docs/**` / `AGENTS.md`（**归档外**） | **仓库绝对链接** | `publish-check.sh` ⑤ |
 | `docs/**` 内部互链（仓库内导航面） | **相对链接**（归档篇按目录深度用 `./` / `../`） | `docs-link-check.sh` |
-| 图片资产 `docs/assets/**` | README 用 `/-/git/raw/main/...` 绝对直链 | `publish-check.sh` ⑤（含 HTML `src`） |
+| 图片资产 `docs/assets/**` | README 用 `/-/git/raw/main/...` 绝对直链；docs 内用 `../assets/...` 相对链接 | `publish-check.sh` ⑤（含 HTML `src`）· `docs-link-check.sh` |
+| 性能图 `docs/assets/perf-*.svg` | **派生物**：由 `scripts/perf/data.mjs` 经 `bash scripts/perf-charts.sh --write` 生成，**禁止手改 SVG** | `perf-charts.sh`（篡改自检 + 漂移校验，进 `gates`） |
 | 锚点 `#fragment` | 仅保留在相对链接或渲染面绝对链接 | 人工 |
 
 **为什么 README 必须用绝对链接**：发布归档（`.moonignore`）**排除** `/docs/` 与 `/AGENTS.md`，

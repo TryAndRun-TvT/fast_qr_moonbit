@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248" width="100%" role="img" aria-label="同语言生态：V40H 单次生成耗时（wasm-gc）" shape-rendering="crispEdges">
+<title>同语言生态：V40H 单次生成耗时（wasm-gc）</title>
+<rect width="720" height="248" fill="#ffffff"/>
+<text x="0" y="14" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2328">同语言生态：V40H 单次生成耗时（wasm-gc）</text>
+<g transform="translate(0,40)">
+<line x1="216.0" y1="4.0" x2="216.0" y2="146.0" stroke="#8c959f" stroke-width="1"/>
+<text x="210.0" y="26.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="end">allenli178/moon-qrcode</text>
+<rect x="222.0" y="8.0" width="138.3" height="26.0" fill="#8c959f" rx="2"/>
+<text x="368.3" y="26.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">7.46 ms/次</text>
+<text x="210.0" y="66.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="end">our-lib（本仓库）</text>
+<rect x="222.0" y="48.0" width="72.5" height="26.0" fill="#0b6bcb" rx="2"/>
+<text x="302.5" y="66.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#0b6bcb" text-anchor="start">3.91 ms/次</text>
+<text x="210.0" y="106.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="end">naoto24kawa/moonqr</text>
+<rect x="222.0" y="88.0" width="388.0" height="26.0" fill="#8c959f" rx="2"/>
+<text x="618.0" y="106.2" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">20.91 ms/次</text>
+</g>
+<text x="0" y="222" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#59636e">强制版本组。V40H 是最大矩阵（177×177），生态内相差 5.3×。</text>
+<text x="0" y="238" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#59636e">数据源 scripts/perf/data.mjs · L3 历史单次记录（来源：性能与体积篇，未在本轮重测） · 复跑 bash scripts/bench-ecosystem.sh</text>
+</svg>

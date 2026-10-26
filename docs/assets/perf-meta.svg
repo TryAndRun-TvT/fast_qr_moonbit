@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 192" width="100%" role="img" aria-label="性能口径速览（图表共用）" shape-rendering="crispEdges">
+<title>性能口径速览（图表共用）</title>
+<rect width="720" height="192" fill="#ffffff"/>
+<text x="0" y="14" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2328">性能口径速览（图表共用）</text>
+<g transform="translate(0,40)">
+<text x="0.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">采样批次</text>
+<text x="96.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">s2026-10-26</text>
+<text x="0.0" y="32.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">工具链 / 宿主</text>
+<text x="96.0" y="32.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">moon 0.1.20261023 · node v24.22.1</text>
+<text x="0.0" y="50.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">统计口径</text>
+<text x="96.0" y="50.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">R=15 取中位（R=1 离散随表报出）</text>
+<text x="0.0" y="68.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">基准输入</text>
+<text x="96.0" y="68.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">https://example.com/（20 B）· ECL H · 强制 V03/V10/V40 · mask 自动择优</text>
+<text x="0.0" y="86.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">铁律</text>
+<text x="96.0" y="86.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">只读同一次 run 内的成对比值；绝对毫秒绑定宿主，跨环境不可相除</text>
+</g>
+<text x="0" y="166" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#59636e">每张图的图注都标了它的采信层：L1 实跑 / L2 可复跑 / L3 历史记录。</text>
+<text x="0" y="182" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#59636e">数据源 scripts/perf/data.mjs（META）</text>
+</svg>

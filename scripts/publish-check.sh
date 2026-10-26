@@ -29,7 +29,7 @@ export PATH="$HOME/.moon/bin:$PATH"
 # 归档面基线：`moon package --list` 条目数（不含 moon 自身日志行）。
 # 变更此值必须同步 docs/03-过程/mooncakes-发布方案.md 的登记值并说明理由（评审可见）。
 # 32 → 34（2026-09-14）：README 恢复官方布局（README.mbt.md + README.md 符号链接）并新增
-# 模块根空包 moon.pkg 作 README 文档测试宿主（见 docs/04-元/README优化-冗余清理与最佳实践.md §6）。
+# 模块根空包 moon.pkg 作 README 文档测试宿主（见 docs/03-过程/01-发布与复现入口.md §1）。
 BASELINE="${ARCHIVE_BASELINE:-34}"
 # 分发面顶层白名单（除 lib/ 外允许出现的条目）。
 ALLOW_TOP=$'LICENSE\nREADME.mbt.md\nREADME.md\nmoon.mod\nmoon.pkg\ncmd/main/main.mbt\ncmd/main/moon.pkg'

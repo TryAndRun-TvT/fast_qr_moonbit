@@ -12,7 +12,7 @@
 #   2) 两侧 custom 段体积差 60 倍（Rust 侧 8 KB 级 name/target_features vs MoonBit 122 B）；
 #   3) 因此按**同一套规则**出五档：① raw ② 剥 custom ③ moon-wasm-opt -Oz
 #      ④ 单次调用 wasm+胶水 ⑤ **同功能锚点**（对 fast_qr 另编「无胶水单文件 + 打印」裸探针，
-#      与 MoonBit `cmd/qr-min` 纯库调用探针同形对撞，见 docs/02-证据/S9i-纯库调用体积探针与库实际体积.md；`cmd/bench` 命令形态单列）。
+#      与 MoonBit `cmd/qr-min` 纯库调用探针同形对撞，见 docs/02-证据/03-性能与体积.md §1.3；`cmd/bench` 命令形态单列）。
 #
 # 职责:
 #   1) 确保 fast_qr-wasm 环境与产物（scripts/setup-fast-qr-wasm-env.sh + build-fast-qr-wasm.sh）；
@@ -23,6 +23,7 @@
 # 用法:
 #   bash scripts/bench-size.sh                 # 全流程（环境 + 构建 + 体积对比）
 #   bash scripts/bench-size.sh --no-build      # 跳过构建（产物已就绪，只量测；探针缺则自动补编）
+#   bash scripts/bench-size.sh --json          # 只输出结构化结果（供 scripts/perf 汇总成图表数据源）
 #
 # 产物路径可用环境变量覆盖：FAST_QR_WASM_DIR / MOON_GC_BENCH_WASM / MOON_GC_MAIN_WASM / MOON_WASM_OPT
 set -euo pipefail
@@ -44,7 +45,17 @@ MOON_GC_HELLO_WASM="${MOON_GC_HELLO_WASM:-$ROOT/moonbit_hello_probe/hello-gc.was
 MOON_WASM_OPT="${MOON_WASM_OPT:-$HOME/.moon/bin/moon-wasm-opt}"
 MOONRUN="${MOONRUN:-$(command -v moonrun || echo "$HOME/.moon/bin/moonrun")}"
 
-if [[ "${1:-}" != "--no-build" ]]; then
+MODE_JSON=0
+NO_BUILD=0
+for a in "$@"; do
+  case "$a" in
+    --no-build) NO_BUILD=1 ;;            # 跳过构建（产物已就绪，只量测）
+    --json) MODE_JSON=1 ;;               # 结构化输出（交给 wasm-size.mjs）
+    *) echo "未知参数: $a" >&2; exit 2 ;;
+  esac
+done
+
+if [[ "$NO_BUILD" == 0 ]]; then
   echo "=== [1/4] fast_qr-wasm 环境 ==="
   bash "$SCRIPT_DIR/setup-fast-qr-wasm-env.sh"
   echo "=== [2/4] 构建 fast_qr qr_with nodejs 产物 ==="
@@ -190,4 +201,5 @@ node "$SCRIPT_DIR/wasm-size.mjs" \
   --moon-gc-hello-wasm "$MOON_GC_HELLO_WASM" \
   --moon-gc-qrmin-wasm "$MOON_GC_QRMIN_WASM" \
   --moonrun "$MOONRUN" \
-  --wasm-opt "$MOON_WASM_OPT"
+  --wasm-opt "$MOON_WASM_OPT" \
+  $([[ "$MODE_JSON" == "1" ]] && echo --json)

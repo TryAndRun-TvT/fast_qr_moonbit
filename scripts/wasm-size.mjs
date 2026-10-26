@@ -323,6 +323,10 @@ if (AS_JSON) {
         moonGcMain: gcMain ? { raw: gcMain.raw, opt: gcMainOpt } : null,
         moonGcQrmin: gcQrmin ? { raw: gcQrmin.raw, opt: gcQrminOpt } : null,
         moonGcHelloBaseline: gcHelloOpt,
+        // 段构成（raw）：供图表脚本按「代码/数据/类型/全局」归因，不必再解析产物。
+        moonGcQrminSections: gcQrmin
+          ? Object.fromEntries(gcQrmin.sections.map((x) => [x.name, x.bytes]))
+          : null,
         fast: { raw: fast.raw, noCustom: fast.noCustom, opt: fastOpt, custom: fast.custom, jsGlue, rawWasmBeforeBindgen: fastRawWasm },
         probe: probe ? { raw: probe.raw, opt: probeOpt } : null,
         helloBaseline: { fast: fastHelloOpt },
