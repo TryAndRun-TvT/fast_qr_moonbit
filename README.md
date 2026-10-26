@@ -25,7 +25,7 @@
 | **标准** | ISO/IEC 18004 二维码（版本 V01–V40，ECL L/M/Q/H，8 掩码评分择优） |
 | **许可** | [Apache-2.0](LICENSE) |
 | **参考** | Rust [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr) 移植 |
-| **性能/体积** | 单次 build 慢 fast_qr ≈1.0–2.2×（**逐位零差异**）· 库体积约 **0.65×**　→ [性能与体积](#性能与体积) |
+| **性能/体积** | 单次 build 慢 fast_qr ≈1.0–2.2×（**逐位零差异**）· 库体积约 **0.65×** · 生态内 V10/V40 最快　→ [性能与体积](#性能与体积) |
 | **测试** | 三载体分层（黑盒/白盒/文档测试）· 变异检测 + 第三方解码回读全绿　→ [测试](#测试) |
 
 > 本页是**落地页**：只给「能做什么 / 怎么用 / 边界在哪 / 去哪看细节」。
@@ -162,6 +162,9 @@ moon test                         # 运行单元/快照/文档测试（两后端
 
 bash scripts/bench-backend-ab.sh  # 后端 A/B：wasm-gc vs wasm(WASI)（同源码，体积+两条性能口径）
 bash scripts/bench-ecosystem.sh   # 生态横向：mooncakes 上 QR 库同表排序（双后端）
+bash scripts/bench-size.sh        # 体积：五档同规则（含 vs fast_qr 同功能锚点）
+
+bash scripts/perf-charts.sh        # 性能图表漂移校验（--write 重画，数据源 scripts/perf/data.mjs）
 ```
 
 提交前**必须**跑一次本地一键门禁（**没有 push CI**，2026-09-14 移除）：
@@ -174,28 +177,53 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 
 ## 性能与体积
 
-> 数字仅作选型与迭代基线，**不代表对 fast_qr 的追赶承诺**。本页只给量级；
-> **表格、参数、统计离散与护栏**见
+> 数字仅作选型与迭代基线，**不代表对 fast_qr 的追赶承诺**。
+> 本页只给**图 + 一句读法**；完整表格、参数、统计离散与护栏见
 > [性能与体积](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/03-性能与体积.md)。
 
-- **性能 vs fast_qr-wasm32**：单次 build 慢 **≈1.0–2.2×**（点数越小差距越大），
-  **逐位对齐 sha256 零差异**；差距集中在 8 轮掩码择优主循环。
-  复跑 `bash scripts/bench-host.sh`（宿主调用面，**主口径**）。
-- **性能 vs 生态 `moonqr`**：全程快 **2.7–4.3×**（同 run 比值；同输入 / ECL H / 强制版本 / 自动择优）。
-  复跑 `bash scripts/bench-moonqr.sh`（moon CLI 直调，钉版 `moonqr@0.2.0`）。
-- **生态横向（同语言的所有 QR 库）**：强制版本组内 V40H 从 3.9 ms 到 20.9 ms（**跨实现 5.3×**）；
-  本仓库在 V10/V40 是组内最快，V03 略慢于小矩阵专精的实现（0.66× 那侧）。
-  `wasm-gc` 在 5 个实现、3 个基准点上**全部不慢于** WASI。
-  复跑 `bash scripts/bench-ecosystem.sh`（统一模板驱动、Node 同进程交替；钉版见 `scripts/ecosystem-pins.sh`）。
-- **体积 vs fast_qr**：库对库对称锚点 **≈0.65×**（本仓库更小）；差距大头是**运行时地板**，非 QR 实现。
-  复跑 `bash scripts/bench-size.sh`（口径 = `cmd/qr-min` 纯库调用探针）。
-- **后端 A/B（本仓库自身）**：同一份源码编成 `wasm-gc` vs `wasm`(WASI)——
-  两者**语义逐点相同**（三基准点校验和 41/81/230 一致），差异主要在**体积**：
-  **`wasm-gc` −22%**（`-Oz` 库口径 29,678 vs 37,928 B；运行时地板 263 B vs 2,106 B）。
-  性能：**宿主调用面**（主口径）`wasm-gc` 三档均快 **0.89 / 0.76 / 0.68**；
-  **CLI 面** V40/V10 快 −25%/−15%，V03 在 Node 上 +4%~+9%（**换 `moonrun` 反超为 0.80**，
-  故属 V8 专属现象而非后端性质）。
-  复跑 `bash scripts/bench-backend-ab.sh`（同进程两后端交替、成对比值）。
+**先说口径**——每张图右下角都标了它的**采信层**（`L1` 本轮实跑 / `L2` 钉版脚本可复跑 /
+`L3` 历史单次记录）与复跑命令；数字本身登记在
+[`scripts/perf/data.mjs`](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/scripts/perf/data.mjs)，
+图由 `bash scripts/perf-charts.sh --write` 派生、`bash scripts/perf-charts.sh` 校验漂移（改数字不改图 = 门禁红）。
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-meta.svg" alt="性能口径速览：批次、工具链、统计口径与铁律" width="720">
+
+### 和谁比
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-vs-fastqr.svg" alt="vs fast_qr：单次 build 慢多少倍" width="720">
+
+- **vs fast_qr（Rust 参考实现）**：单次 build 慢 **≈1.0–2.2×**，**矩阵逐位 sha256 零差异**；
+  差距集中在 8 轮掩码择优主循环，**随版本增大而收窄**（V40H 已逼近 1.0×）。复跑 `bash scripts/bench-host.sh`。
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-ecosystem-v40.svg" alt="同语言生态：V40H 单次生成耗时（wasm-gc）" width="720">
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-ecosystem-scale.svg" alt="同语言生态：三个版本点的相对倍率（本仓库 = 1.0）" width="720">
+
+- **vs 同语言生态**：强制版本组里，V40H 从 3.9 ms 到 20.9 ms（**跨实现 5.3×**）；
+  本仓库在 V10/V40 是组内最快，V03 略慢于「小矩阵专精」的实现（0.66×）——
+  **单点排名不可外推**，成本结构见下一张图。复跑 `bash scripts/bench-ecosystem.sh`。
+- ⚠️ 生态单点脚本 `bench-moonqr.sh` 另记 `moonqr` 为 **2.7–4.3×**（两侧独立进程的 `moonrun` 整程）。
+  它与上图的 **2.47–5.35×** 量的是**两种执行形态**，两个数都对，**不要互相印证**。
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-ecosystem-stages.svg" alt="成本花在哪：本仓库 vs moon-qrcode（V40H 分阶段）" width="720">
+
+- **成本花在哪**：编码 + RS 交织只占 4%、建矩阵 2.4%，**8 轮掩码择优占 84%**——
+  它既是唯一值得继续优化的一层，也是「谁的循环更紧」真正分胜负的地方。
+
+### 两个后端怎么选
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-backend-size.svg" alt="双后端体积：库口径（cmd/qr-min，-Oz）" width="720">
+
+<img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/perf-backend-host.svg" alt="双后端宿主调用面：gc/wasi 单次调用比（< 1 = wasm-gc 更快）" width="720">
+
+- **同一个后端换不得的只有体积**：`wasm-gc` 的 `-Oz` 库口径比 WASI 小 **22%**；
+  但差值大头是**运行时地板**（263 B vs 2,106 B），QR 业务代码只差 ~18%。
+  库对库同功能锚点 vs fast_qr 裸探针 **≈0.65×**（本仓库更小）。复跑 `bash scripts/bench-size.sh`。
+- **宿主调用面**（主口径：一次实例化 + 反复带参调用）`wasm-gc` 三档全优 **0.885 / 0.764 / 0.680**；
+  两者**语义逐点相同**（三基准点校验和 41 / 81 / 230）。CLI 面上 V03 在 Node 偏慢 +4%~9%，
+  换 `moonrun` 即反超（0.80）——属 V8 专属现象，不是后端性质。复跑 `bash scripts/bench-backend-ab.sh`。
+- **选型**：默认分发 `wasm-gc`（小、快）；`wasm`(WASI) 留在支持列表，服务「宿主无 GC 提案」的消费者——
+  它不是「更快的备选」，而是「更宽的兼容面」。
 - **优化状态**：已落地 P0 掩码特化 + P2 评分去闭包/列缓冲 + P2b + **矩阵介质去 `Array` 间接
   （`FixedArray[Int]`，V40 宿主 ≈−15%、体积 ≈−6%）**；已否决「字节窄化加速」（真杠杆是**去二层间接**，不是窄到 byte）。
 - **报告纪律**：只引用**同 run 内成对比值**；绝对毫秒绑定 Node 版本与调度态，跨环境不可比。
