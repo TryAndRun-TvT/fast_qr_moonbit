@@ -11,7 +11,7 @@
 #
 # 纪律（同 docs-date-check.sh）：「发现告警」**永不**导致非零退出（只提示）；
 #   仅当工具链不可用等**工具级错误**才非零退出。
-# 依据：docs/项目汇总文档.md §3.5（工具链升级适配清单）· §3.5.5（0073 判据与全仓归零）。
+# 依据：docs/01-规格/03-项目结构与构建.md §1.5（工具链升级适配清单）。
 # 用法: bash scripts/toolchain-probe.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -32,7 +32,7 @@ if [[ -n "$expected" ]]; then
   if [[ "$actual" == "$expected" ]]; then
     echo "    ✅ 与 setup-moonbit.sh 期望版本一致（$expected）"
   else
-    echo "    ⚠️ 与期望版本 $expected 不一致（实际 $actual）—— 处置见 docs/项目汇总文档.md §3.5" >&2
+    echo "    ⚠️ 与期望版本 $expected 不一致（实际 $actual）—— 处置见 docs/01-规格/03-项目结构与构建.md §1.5" >&2
   fi
 fi
 
@@ -66,7 +66,7 @@ else:
         top = ", ".join(f"{f}×{k}" for f, k in files[c].most_common(3))
         print(f"    {c}   {n:4d}   {top}")
     print(f"    合计 {sum(hist.values())} 处；编号 {', '.join(sorted(hist))}")
-    # 0073 提示（本仓判据见 docs/项目汇总文档.md §3.5.5）：
+    # 0073 提示（本仓判据见 docs/01-规格/03-项目结构与构建.md §1.5.5）：
     #   全仓应为零（生产源码 / 测试文件 / README 文档测试三面）。行政守门见 scripts/warn0073.sh。
     if hist.get("0073"):
         import re as _re
@@ -88,4 +88,4 @@ echo "--- ③ 包级依赖图（moon tree --package，前 12 行）---"
 moon tree --package 2>&1 | sed -n '1,12p' | sed 's/^/    /'
 
 echo ""
-echo ">> 探针完成（仅报告，不影响门禁）。判定与处置见 docs/项目汇总文档.md §3.5 / §3.5.5。"
+echo ">> 探针完成（仅报告，不影响门禁）。判定与处置见 docs/01-规格/03-项目结构与构建.md §1.5。"

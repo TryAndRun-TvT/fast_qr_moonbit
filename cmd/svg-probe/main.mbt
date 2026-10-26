@@ -10,7 +10,7 @@
 ///   并把下游恒定的选项（黑/白/Square/margin=4/ECL=H）在上游写死。
 ///
 /// 两个后端**同一份源码、同一个导出名**（`qr_svg`），差别全在宿主侧搬运
-/// （实测对照见 docs/项目汇总文档.md §15.9；判据 `scripts/svg-probe-abi.mjs`）：
+/// （实测对照见 docs/02-证据/04-宿主ABI与下游适配.md §3；判据 `scripts/svg-probe-abi.mjs`）：
 ///
 /// - `wasm-gc`（主推）：`String` 编成 `stringref`，宿主字符串**直传**。
 ///   宿主契约：① `WebAssembly.compile(src, { builtins: ["js-string"] })`；

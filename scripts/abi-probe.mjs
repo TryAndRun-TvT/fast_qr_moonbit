@@ -4,7 +4,7 @@
 //
 // 【判据】wbg 胶水要 6 个导出：memory / __wbindgen_malloc / __wbindgen_realloc /
 //   __wbindgen_free / __wbindgen_start / qr_svg(ptr,len,opt)->[ptr,len]。
-//   缺任一 ⇒ 该后端不可复用 wbg 胶水（结论与逐条证据见 docs/项目汇总文档.md §15）。
+//   缺任一 ⇒ 该后端不可复用 wbg 胶水（结论与逐条证据见 docs/02-证据/04-宿主ABI与下游适配.md §1）。
 //
 // 【用法】
 //   node scripts/abi-probe.mjs _build/wasm/release/build/cmd/host-probe/host-probe.wasm wasi
@@ -40,7 +40,7 @@ try {
 }
 if (loadErr) {
   console.log(`❌ 装载失败（胶水式实例化）\n     ${loadErr}`);
-  console.log(`\n结论: wbg 胶水所需导出面缺 1 项（装载即失败）⇒ 不可复用（见 docs/项目汇总文档.md §15）`);
+  console.log(`\n结论: wbg 胶水所需导出面缺 1 项（装载即失败）⇒ 不可复用（见 docs/02-证据/04-宿主ABI与下游适配.md §1）`);
   process.exit(1);
 }
 
@@ -97,5 +97,5 @@ if (typeof ex.qr_generate === 'function') {
 for (const [n, s, d] of rows) console.log(`${s === 'OK' ? '✅' : '❌'} ${n}\n     ${d}`);
 console.log(`\n本库自有调用形态（对照）: ${own}`);
 const failed = rows.filter(([, s]) => s === 'FAIL').length;
-console.log(`\n结论: ${failed === 0 ? '可复用 wbg 胶水' : `wbg 胶水所需导出面缺 ${failed} 项 ⇒ 不可复用（见 docs/项目汇总文档.md §15）`}`);
+console.log(`\n结论: ${failed === 0 ? '可复用 wbg 胶水' : `wbg 胶水所需导出面缺 ${failed} 项 ⇒ 不可复用（见 docs/02-证据/04-宿主ABI与下游适配.md §1）`}`);
 process.exit(failed === 0 ? 0 : 1);

@@ -13,7 +13,7 @@
 #     - 断言失败**默认仅告警**（与 docs-date-check.sh 的「提示不阻断」同风格）；
 #       需要强复现的场合设 `MOON_STRICT_VERSION=1` ⇒ 版本不符即非零退出；
 #     - dev 通道：设 `MOONBIT_INSTALL_DEV=1`（官方安装脚本自身支持）。
-#   依据与复跑：docs/项目汇总文档.md §3.4（工具链与构建）· §3.5（本轮适配清单）。
+#   依据与复跑：docs/01-规格/03-项目结构与构建.md §1.4（工具链与构建）· §1.5（适配清单）。
 set -euo pipefail
 
 echo "Setting up MoonBit toolchain in cloud dev environment..."

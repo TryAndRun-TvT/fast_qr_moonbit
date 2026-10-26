@@ -4,7 +4,7 @@ import {
 
 // bobzhang/qrc：`encode_with_ec`（无强制版本）| `generate_qr`（ECL + 自动版本）。
 // 该库**没有**"指定版本"入口，故 `ver` 被忽略——这一点写在 note 里，
-// 结果不参与「强制版本组」排序（见 docs/项目汇总文档.md §8.7）。
+// 结果不参与「强制版本组」排序（见 docs/02-证据/03-性能与体积.md §4）。
 fn build_once(_ver : Int) -> Int {
   let q = @qrc.encode_with_ec(INPUT, @qrc.ErrorCorrectionLevel::H)
   // `Module` 的构造器对外不可见（abstract enum）→ 用一次取原值得出的基准值做比较，

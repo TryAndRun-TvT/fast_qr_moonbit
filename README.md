@@ -11,8 +11,8 @@
 [![license](https://cnb.cool/svg/badge/license?message=Apache-2.0&color=green)](./LICENSE)
 
 **项目状态**：功能对齐收口（M0–M3 里程碑 ✅），`moon test` 全绿（含快照与 README 文档测试），
-**两个后端（`wasm-gc` 主推 / `wasm`(WASI) 备选）回归均通过**。**文档已全部合并为一份**
-→ [docs/项目汇总文档.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+**两个后端（`wasm-gc` 主推 / `wasm`(WASI) 备选）回归均通过**。**文档按域组织**
+→ [docs/README.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/README.md)。
 
 <img src="https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/git/raw/main/docs/assets/qr-example.svg" alt="由 fast_qr_moonbit 生成的二维码：内容 https://example.com/" width="220" height="220">
 
@@ -30,7 +30,7 @@
 
 > 本页是**落地页**：只给「能做什么 / 怎么用 / 边界在哪 / 去哪看细节」。
 > **全部正文（API 契约、生成管线、测试证据链、性能口径、发布、门禁、历史决策、移植对照）
-> 都在 [docs/项目汇总文档.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)**。
+> 都在 [docs/](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/README.md) 下按域分的 12 篇里**（入口 = 那页的读者路径表）。
 
 ---
 
@@ -69,7 +69,7 @@
 | 输出 | 终端 Unicode 字符画、SVG 字符串 |
 
 已知局限（完整清单见
-[汇总文档 §13](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)）：
+[已知局限与明确不做](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/03-已知局限与明确不做.md)）：
 
 - **编码模式**仅支持 Numeric / Alphanumeric / Byte；**Kanji 模式不支持**（与参考 fast_qr 一致）。
 - 输入按 **ASCII 字节** 处理：`from_string` 逐 `Char` 取低字节，非 ASCII 多字节字符**不做编码转换**。
@@ -83,7 +83,7 @@
 - **两后端的语义完全相同**（三基准点校验和逐点一致），差异集中在**体积**；
   性能差在有量级差异：`wasm-gc` 宿主调用面三档均快（V03/V10/V40 = 0.89/0.76/0.68），
   仅 CLI 面 V03 在 Node 上略慢（换 `moonrun` 即反超）——
-  见 [汇总文档 §8.5/§8.6](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+  见 [性能与体积](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/03-性能与体积.md) §2/§3。
 - `QRCode::get/set` **无边界检查**（与参考一致，换取零开销）。
 
 ---
@@ -137,7 +137,7 @@ test "readme_quick_start" {
 > 改公共 API 而不同步改示例，测试直接变红。
 
 **公共 API 完整清单**（11 个公共类型 + 3 个 build 入口 + 输出层）
-见 [汇总文档 §4](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)；
+见 [代码事实基线与分层](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/01-代码事实基线与分层.md) §3；
 签名以 `moon info` 的 `.mbti` 与 `lib/*.mbt` 为准。
 
 ---
@@ -176,7 +176,7 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 
 > 数字仅作选型与迭代基线，**不代表对 fast_qr 的追赶承诺**。本页只给量级；
 > **表格、参数、统计离散与护栏**见
-> [汇总文档 §8](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+> [性能与体积](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/03-性能与体积.md)。
 
 - **性能 vs fast_qr-wasm32**：单次 build 慢 **≈1.0–2.2×**（点数越小差距越大），
   **逐位对齐 sha256 零差异**；差距集中在 8 轮掩码择优主循环。
@@ -206,26 +206,27 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 - **证据链**：变异检测（植入最小缺陷须被检出）+ 第三方解码回读（jsQR 读回原文）+
   黄金值钉版重建 + 与参考 wasm 逐位 sha256 差分。
 - **门禁**：`bash scripts/gates.sh`（全量）· 单项 `scripts/test.sh`、`scripts/coverage.sh --floor`。
-- **细则**：见 [汇总文档 §7](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+- **细则**：见 [测试分层与数字登记处](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/01-测试分层与数字登记处.md) ·
+  [证据链与变异检测](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/02-证据链与变异检测.md)。
 
 > **用例数与文件数不写进 README**——它们随实现漂移。需要数字时以 `moon test` 实跑为准
-> （登记处见 [汇总文档 §7.2](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)）。
+> （登记处见 [测试分层与数字登记处](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/01-测试分层与数字登记处.md)）。
 
 ---
 
 ## 文档
 
-**本仓库的文档只有一份正文**：
+入口：[**docs/README.md**](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/README.md)（按域导航 + 读者路径 + 全量清单）。正文分四个域：
 
-> **[docs/项目汇总文档.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)**
+| 域 | 篇目 | 回答的问题 |
+|----|------|-----------|
+| **规格** | [代码事实基线与分层](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/01-代码事实基线与分层.md) · [生成管线：七个阶段](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/02-生成管线七个阶段.md) · [项目结构与构建](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/03-项目结构与构建.md) | 代码是什么样、怎么构建 |
+| **证据** | [测试分层与数字登记处](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/01-测试分层与数字登记处.md) · [证据链与变异检测](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/02-证据链与变异检测.md) · [性能与体积](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/03-性能与体积.md) · [宿主 ABI 与下游适配](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/02-证据/04-宿主ABI与下游适配.md) | 数据与判据是不是真的 |
+| **过程** | [发布与复现入口](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/03-过程/01-发布与复现入口.md) · [移植参考（fast_qr）](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/03-过程/02-移植参考-fast_qr.md) | 怎么发布、怎么对照参考实现 |
+| **元** | [门禁与脚本](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/01-门禁与脚本.md) · [历史沿革与决策去向](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/02-历史沿革与决策去向.md) · [已知局限与明确不做](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/03-已知局限与明确不做.md) | 门禁怎么跑、为什么这样定 |
 
-它涵盖：文档长度汇总 · 代码事实基线 · 项目与构建 · 公共 API 契约 · 生成管线（七个阶段）·
-公共/内部分界 · 测试与证据链 · 性能与体积 · 发布 · 门禁与脚本 · 历史沿革与决策去向 ·
-fast_qr 移植对照 · 已知局限 · 复现入口。
-
-`docs/` 下原有 67 篇分散文档已**全部合并**为它，旧文件保留原路径但改写为
-**禁止引用的存根**（正文移交 Git 提交历史）。入口见
-[docs/README.md](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/README.md)。
+`docs/` 下另有 67 篇早期篇章与旧版单一汇总文档，均保留原路径但已改写为
+**禁止引用的存根**（正文移交 Git 提交历史；旧节 → 新篇的对照表在存根状态头下方）。
 
 ### 链接约定（摘要）
 
@@ -255,7 +256,7 @@ fast_qr 移植对照 · 已知局限 · 复现入口。
 │       ├── data_encoding/      #   三模式编码 + 自动回退
 │       └── matrix/             #   功能图案 / 放置 / 掩码 / 评分
 ├── cmd/                        # 5 个包：main（CLI）/ bench / qr-min / host-probe / svg-probe
-├── docs/                       # 文档（唯一正文 = 项目汇总文档.md；其余为存根）
+├── docs/                       # 文档（按域：01-规格 / 02-证据 / 03-过程 / 04-元；其余为存根）
 │   └── assets/                 #   文档资源（qr-example.svg = README 示例码）
 ├── scripts/                    # 构建/门禁/基准脚本（按角色分组）
 ├── .githooks/ .cnb.yml         # 可选 Git 钩子 / 云原生构建配置
@@ -267,7 +268,8 @@ fast_qr 移植对照 · 已知局限 · 复现入口。
 > **布局纪律**：模块根只放元数据；库代码一律 `lib/`，实现细节 `lib/internal/`（**不要建 `src/`**）；
 > 唯一例外是根空 `moon.pkg`（README 文档测试宿主）；测试放所属包内，`*_test.mbt`（黑盒）与
 > `*_wbtest.mbt`（白盒）**不可混用**。详见
-> [汇总文档 §3/§6](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/项目汇总文档.md)。
+> [项目结构与构建](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/03-项目结构与构建.md) §1 ·
+> [代码事实基线与分层](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/01-规格/01-代码事实基线与分层.md) §2。
 
 ---
 

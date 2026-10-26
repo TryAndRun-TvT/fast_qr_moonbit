@@ -3,7 +3,7 @@
 #
 # 【这是什么】承接 ISSUE #93。**不含任何外部参照**（不是 vs fast_qr、也不是 vs moonqr）——
 #   只回答「moon.mod 收缩为单后端 `wasm-gc` 这个决策，在体积/性能上换到了什么、代价是什么」。
-#   结论与解释见 docs/项目汇总文档.md §8.5（CLI 面）/ §8.6（宿主调用面）；
+#   结论与解释见 docs/02-证据/03-性能与体积.md §2（CLI 面）/ §3（宿主调用面）；
 #   数字由本脚本 + scripts/backend-ab.mjs + scripts/backend-ab-host.mjs 产出。
 #
 # 【做法】`lib/`、`cmd/` **零改动**——`moon.mod` 自 ISSUE #95 起同时声明
