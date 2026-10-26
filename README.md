@@ -225,8 +225,10 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 | **过程** | [发布与复现入口](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/03-过程/01-发布与复现入口.md) · [移植参考（fast_qr）](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/03-过程/02-移植参考-fast_qr.md) | 怎么发布、怎么对照参考实现 |
 | **元** | [门禁与脚本](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/01-门禁与脚本.md) · [历史沿革与决策去向](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/02-历史沿革与决策去向.md) · [已知局限与明确不做](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/04-元/03-已知局限与明确不做.md) | 门禁怎么跑、为什么这样定 |
 
-`docs/` 下另有 67 篇早期篇章与旧版单一汇总文档，均保留原路径但已改写为
-**禁止引用的存根**（正文移交 Git 提交历史；旧节 → 新篇的对照表在存根状态头下方）。
+现行树 `docs/` **只放这 12 篇**——每一篇都是可引用的口径，没有例外。
+早期篇章与旧版单一汇总文档（共 68 篇）已下沉到
+[`docs/archive/`](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/blob/main/docs/archive/)
+作为**历史存档**：保留原路径层级让旧引用仍然可达，但**不作口径引用**。
 
 ### 链接约定（摘要）
 
@@ -256,7 +258,8 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 │       ├── data_encoding/      #   三模式编码 + 自动回退
 │       └── matrix/             #   功能图案 / 放置 / 掩码 / 评分
 ├── cmd/                        # 5 个包：main（CLI）/ bench / qr-min / host-probe / svg-probe
-├── docs/                       # 文档（按域：01-规格 / 02-证据 / 03-过程 / 04-元；其余为存根）
+├── docs/                       # 文档（现行：01-规格/02-证据/03-过程/04-元 共 12 篇）
+│   └── archive/                #   历史存档（68 篇冻结快照，不作口径）
 │   └── assets/                 #   文档资源（qr-example.svg = README 示例码）
 ├── scripts/                    # 构建/门禁/基准脚本（按角色分组）
 ├── .githooks/ .cnb.yml         # 可选 Git 钩子 / 云原生构建配置

@@ -41,6 +41,13 @@ files = [f.decode() for f in subprocess.run(
 for extra in SCAN_EXTRA:
     if os.path.isfile(extra):
         files.append(extra)
+# 归档区（`docs/archive/**`）**不参与**：
+#   - 不扫描：归档篇是史料快照，里面指向已拆/已改篇的 `S<N>x §M` 是**当时的写法**，
+#     逐篇补节号等于改写历史；它们也不进现行树，读者不会从现行正文跳进去；
+#   - 不作被引篇目：归档篇没有「现行节号」这回事，让代号 `S12 §18` 映射到
+#     `docs/archive/04-元/S12-…` 会制造无法收敛的假红。
+# 现行树里若还引用 `S<N>x §M`，代号会搜不到对应篇目——那是真漂移，应改成现行篇的相对链接。
+files = [f for f in files if not f.startswith("docs/archive/")]
 
 # 代号 → 文件：docs/ 内以 `S<N>[a-z]` 开头（可带 `-` 后缀）的 md
 code2file = {}

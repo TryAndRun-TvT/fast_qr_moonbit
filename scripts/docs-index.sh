@@ -33,6 +33,10 @@ files = sorted({f.decode() for f in subprocess.run(
     capture_output=True).stdout.split(b"\0") if f and f.decode().endswith(".md")})
 # 清单**不含索引自身**（自指无检索价值），与旧表口径一致（58/59）
 files = [f for f in files if f != index]
+# **不含 `docs/archive/`**：归档区是历史史料（`状态 = 归档`），不参与现行口径索引。
+# 2026-10-14 曾把 68 篇存根当「禁止引用」篇平铺进本表，结果索引里 85% 的行都是「别引用我」，
+# 读者无从发现真正该读的 12 篇——故存根下沉 `docs/archive/`，本表只列现行正文。
+files = [f for f in files if not f.startswith("docs/archive/")]
 rows = []
 for f in files:
     if not os.path.isfile(f):
@@ -41,7 +45,7 @@ for f in files:
     status = ""
     for line in open(f, encoding="utf-8"):
         if line.startswith("> **状态**："):
-            m = re.match(r"^> \*\*状态\*\*：\s*(现行|历史|已失效|禁止引用)", line)
+            m = re.match(r"^> \*\*状态\*\*：\s*(现行|历史|已失效|归档)", line)
             status = m.group(1) if m else "非法"
             break
     n = sum(1 for _ in open(f, encoding="utf-8"))

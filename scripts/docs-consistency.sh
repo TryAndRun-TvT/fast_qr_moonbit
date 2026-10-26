@@ -6,10 +6,12 @@
 #   说明「靠人巡检」不可持续；SDD 的答案是 `implement → converge` 机制化。
 #
 # 四项断言（相互独立，任一红即整链红）：
-#   ① 状态字段：docs/**/*.md 每篇头部须含 `> **状态**：`，值域 `现行|历史|已失效|禁止引用`；
+#   ① 状态字段：docs/**/*.md 每篇头部须含 `> **状态**：`，值域 `现行|历史|已失效|归档`；
 #      `历史` 须带 `并入：`（写明结论去哪了）；`现行`/`历史` 不得声明已失效前提为现行口径。
-#      `禁止引用` 是 2026-10-10 合并后新增值：存根篇（正文已移交 Git 历史），仅供既有引用落点，
-#      **不得**被当作口径引用（见 docs/README.md §2「存根篇」）。
+#      `归档` = `docs/archive/**` 下的历史史料（2026-10-14 起，见 docs/README.md §2「归档区」）。
+#      旧值 `禁止引用` 已撤销：它把 68 篇存根留在**现行目录树**里并逐篇平铺进索引，
+#      结果是索引 85% 的行都在说「别引用我」，读者反而找不到那 12 篇现行正文。
+#      现改为：过时文档**移入 `docs/archive/`**（`git mv`，不删），现行树只剩可引用的正文。
 #   ② 计数漂移：登记处（= 唯一汇总文档）里的 `<!-- test-count: N -->`，与**实跑**结果比对，不一致即红。
 #      非登记处篇章的数字**不设为门禁**（避免噪音——历史篇里的旧数字是史料，不是漂移）。
 #   ②b 版本漂移：README（公开落地页）**不得写死当前版本号**（S12 §3.3 P3 / S11 §9.2）——
@@ -55,12 +57,21 @@ if (( ${#FILES[@]} == 0 )); then
   echo "!! 未找到 docs/**/*.md" >&2
   exit 1
 fi
+# 归档区（`docs/archive/**`）与现行正文**分离**：①③④ 只判现行树。
+# `ARCHIVE` = 归档篇（须 `状态 = 归档`），`FILES` = 现行树里除归档外的篇目。
+ARCHIVE=(); ACTIVE=()
+for f in "${FILES[@]}"; do
+  case "$f" in docs/archive/*) ARCHIVE+=("$f") ;; *) ACTIVE+=("$f") ;; esac
+done
+FILES=("${ACTIVE[@]}")
 
 # ── ① 状态字段 ──────────────────────────────────────────────────────────────
 echo
 echo "-- ① 状态字段（状态 | 历史须带「并入：」）"
 status_fail=0
-for f in "${FILES[@]}"; do
+# 归档篇同样要状态字段（值为 `归档`），但**不参与**下面 ③④ 的现行口径判定。
+is_archive() { [[ "$1" == docs/archive/* ]]; }
+for f in "${FILES[@]}" "${ARCHIVE[@]}"; do
   line="$(grep -m1 '^> \*\*状态\*\*：' "$f" || true)"
   if [[ -z "$line" ]]; then
     printf '  ❌ %s：缺少 `> **状态**：` 头部字段\n' "$f"
@@ -68,9 +79,17 @@ for f in "${FILES[@]}"; do
   fi
   val="$(sed -E 's/^> \*\*状态\*\*：([^　|]*).*/\1/' <<<"$line")"
   case "$val" in
-    现行|历史|已失效|禁止引用) ;;
-    *) printf '  ❌ %s：状态值 `%s` 不在值域 `现行|历史|已失效|禁止引用`\n' "$f" "$val"; status_fail=1; continue ;;
+    现行|历史|已失效|归档) ;;
+    *) printf '  ❌ %s：状态值 `%s` 不在值域 `现行|历史|已失效|归档`\n' "$f" "$val"; status_fail=1; continue ;;
   esac
+  if is_archive "$f" && [[ "$val" != "归档" ]]; then
+    printf '  ❌ %s：位于 docs/archive/ 但状态为 `%s`（归档区一律 `归档`）\n' "$f" "$val"
+    status_fail=1; continue
+  fi
+  if ! is_archive "$f" && [[ "$val" == "归档" ]]; then
+    printf '  ❌ %s：状态为 `归档` 却不在 docs/archive/（归档篇必须下沉到归档区）\n' "$f"
+    status_fail=1; continue
+  fi
   if [[ "$val" == "历史" ]] && ! grep -q '并入：' <<<"$line"; then
     printf '  ❌ %s：状态为「历史」但缺少 `并入：`（结论去哪了）\n' "$f"
     status_fail=1; continue
@@ -82,7 +101,7 @@ for f in "${FILES[@]}"; do
     printf '  ❌ %s：状态头缺少 `索引：`（在导航中的归属）\n' "$f"; status_fail=1; continue
   fi
 done
-if (( status_fail )); then fail=1; else echo "  ✅ ${#FILES[@]} 篇状态字段齐备且值域合法"; fi
+if (( status_fail )); then fail=1; else echo "  ✅ $(( ${#FILES[@]} + ${#ARCHIVE[@]} )) 篇状态字段齐备且值域合法（现行 ${#FILES[@]} / 归档 ${#ARCHIVE[@]}）"; fi
 
 # ── ② 计数漂移（登记处 vs 实跑）──────────────────────────────────────────────
 echo
@@ -148,6 +167,9 @@ index, _ = sys.argv[1], sys.argv[2]
 files = subprocess.run(["git","ls-files","-z","--","docs/*.md","docs/**/*.md"],
                        capture_output=True).stdout.decode().split("\0")
 files = [f for f in files if f]
+# 归档篇**不进索引**（索引只登现行正文）；下面把它当「须为未链入」的反向断言来查。
+archives = [f for f in files if f.startswith("docs/archive/")]
+files    = [f for f in files if not f.startswith("docs/archive/")]
 text = open(index, encoding="utf-8").read()
 lines = text.split("\n")
 # 摘要区 = 第一个 H2 之前（`docs/README.md` 的 §0 读者路径表 / §1 纪律）。
@@ -194,6 +216,11 @@ for f in files:
             pass
         if "§" not in status_line:
             fails.append(("L2", f, "只在 §3 清单中出现，未在 §0–§2 摘要区按名链接（且状态头无 `索引：… §N`）"))
+# 归档篇不进索引 §3（索引是「现行口径」的导航面，不是全量文件台账）：
+# 若某篇归档篇被链进索引，说明「归档仍在现行树里露脸」，与 §2 的归档纪律矛盾。
+for f in archives:
+    if links_of(f):
+        fails.append(("ARCH", f, "归档篇被链进 docs/README.md（索引只登现行正文，归档篇在 §2 说明）"))
 for kind, f, why in fails:
     print("  ❌ %s [%s]：%s" % (f, kind, why))
 print("  COUNT=%d" % len(fails))
@@ -201,7 +228,7 @@ PYEOF
 )"
 echo "$cover_out" | grep -v '^  COUNT=' || true
 if grep -q '^  COUNT=0$' <<<"$cover_out"; then
-  echo "  ✅ ${#FILES[@]} 篇均已被索引收录（含摘要区按名链接）"
+  echo "  ✅ ${#FILES[@]} 篇现行正文均已被索引收录（含摘要区按名链接；归档篇不登索引）"
 else
   fail=1
 fi
@@ -289,7 +316,8 @@ fi
 # 注意：这里曾把 $DOC_LIMIT 当「输出文件」传给 python（见 git 历史），导致
 # 「文档超限」被判成「文件消失」。判据只保留一件事：行数 ≤ DOC_LIMIT。
 echo
-echo "-- ④ 文档规模（单篇 ≤${DOC_LIMIT} 行）"
+echo "-- ④ 文档规模（单篇 ≤${DOC_LIMIT} 行；**不含 docs/archive/**）"
+# 归档区不判规模：史料按当时的样子冻结保存，不为迁就 800 行去裁剪历史。
 size_fail=0
 for f in "${FILES[@]}"; do
   if [[ ! -f "$f" ]]; then
