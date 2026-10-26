@@ -34,8 +34,10 @@ export const TIER = { MEASURED: 'L1', REPRO: 'L2', PAPER: 'L3' };
 /// 每个系列的**原始数值**。结构与 docs/02-证据/03-性能与体积.md 的表格一一对应
 /// （同一批数字，别再各写一遍）。单位见 SERIES.unit；`null` = 该点不可比（不做假插值）。
 export const VALUES = {
+  // 出处：docs/02-证据/03-性能与体积.md §4.3「强制版本组」表的 V40H gc 列（µs → ms）
+  //   该表注明：工具链 moon 0.1.20261023 / node v24.22.1、R=15 取中位、同一次 run。
+  //   批次 s2026-10-26 未能重测：本容器无 moon 工具链（见 BATCH_HISTORY.md，同目录）。
   'perf-ecosystem-v40': [
-    // 强制版本组（可同表排序），wasm-gc，µs → 这里统一换算成 ms
     { label: 'allenli178/moon-qrcode', v: 7.4568, note: '小矩阵专精' },
     { label: 'our-lib（本仓库）', v: 3.9058, highlight: true },
     { label: 'naoto24kawa/moonqr', v: 20.9146 },
