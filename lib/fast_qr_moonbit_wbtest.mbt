@@ -252,7 +252,7 @@ test "t5b_full_enum_roundtrip_and_bounds" {
 
 ///|
 /// T5-b（缺口 G8）：`Shape::from_name` 回环 + 未知名回退。
-/// 既有 `s7_svg_test.mbt` 只测了 6 个内置形状的输出，未测名字解析面。
+/// 既有 `output_test.mbt` 只测了 6 个内置形状的输出，未测名字解析面。
 test "t5b_shape_from_name_roundtrip" {
   // 6 个内置形状的名字 ↔ 枚举**双向回环**（name() → from_name() 恒等）。
   let shapes : Array[Shape] = [

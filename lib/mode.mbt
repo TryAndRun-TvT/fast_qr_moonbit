@@ -8,6 +8,7 @@
 
 ///|
 /// 数据编码模式（Kanji 模式暂不支持，见 fast_qr 说明）。
+#derive(Eq, Debug)
 pub(all) enum Mode {
   /// 数字模式（仅 0-9）
   Numeric
@@ -15,7 +16,7 @@ pub(all) enum Mode {
   Alphanumeric
   /// 字节模式（任意）
   Byte
-} derive(Eq, Debug)
+}
 
 ///|
 /// 模式序号：Numeric=0 / Alphanumeric=1 / Byte=2。

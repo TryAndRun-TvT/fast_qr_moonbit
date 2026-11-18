@@ -8,6 +8,7 @@
 
 ///|
 /// QR 掩码图案（编号 0..=7）。`None`（自动选择）由 QRBuilder 的 `Option` 语义表达。
+#derive(Eq, Debug)
 pub(all) enum Mask {
   /// n°0：`(x + y) % 2 == 0`
   Checkerboard
@@ -25,7 +26,7 @@ pub(all) enum Mask {
   Diamonds
   /// n°7：`((x+y)%2 + (x*y)%3) % 2 == 0`
   Meadow
-} derive(Eq, Debug)
+}
 
 ///|
 /// 掩码序号 0..=7。

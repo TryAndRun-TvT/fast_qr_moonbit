@@ -8,6 +8,7 @@
 ///|
 /// QR 码版本（ISO/IEC 18004 版本 1..=40）。
 /// 每个版本的矩阵边长 = 版本号 * 4 + 17。
+#derive(Eq, Debug)
 pub(all) enum Version {
   V01
   V02
@@ -49,7 +50,7 @@ pub(all) enum Version {
   V38
   V39
   V40
-} derive(Eq, Debug)
+}
 
 ///|
 /// 版本序号（0..=39）：V01=0，V40=39。
