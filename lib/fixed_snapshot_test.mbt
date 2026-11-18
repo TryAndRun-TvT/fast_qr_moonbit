@@ -1,5 +1,5 @@
 ///|
-/// m1_snapshot_test.mbt —— M1 固定参数首码快照逐位对齐（黑盒 _test.mbt）
+/// fixed_snapshot_test.mbt —— 固定参数首码快照逐位对齐（黑盒 _test.mbt）
 /// 基准：fast_qr v0.14.0 `snapshot_gen` 例程固定 mode(Byte)/ecl/version/mask 生成的完整矩阵。
 /// 介质：公共 `Module.byte()` = `明暗|类型<<1`，与参考快照同构；按格逐位（十六进制）比对。
 /// 覆盖：V1/V5/V7/V10 × L/M/Q/H × mask 0/1/2/3/5/7（含 V7+/V10 版本信息区、mask 5/7 网格）。

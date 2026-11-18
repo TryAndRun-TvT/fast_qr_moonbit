@@ -8,6 +8,7 @@
 ///|
 /// 纠错级别（ECL）。共四级，对应 ISO/IEC 18004 纠错容量：
 /// L=7%、M=15%、Q=25%、H=30%。
+#derive(Eq, Debug)
 pub(all) enum ECL {
   /// Low，7% —— 纠错最弱、容量最大
   L
@@ -17,7 +18,7 @@ pub(all) enum ECL {
   Q
   /// High，30% —— 纠错最强、容量最小
   H
-} derive(Eq, Debug)
+}
 
 ///|
 /// 纠错级别的序号（0..=3，按 L/M/Q/H 顺序）。

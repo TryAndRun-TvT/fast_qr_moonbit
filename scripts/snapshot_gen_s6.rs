@@ -2,7 +2,7 @@
 //
 // 钉版参考：fast_qr commit 53e8c99（Cargo.toml version 0.14.0）—— 见 scripts/gen-goldens.sh。
 // 用途：在具备 Rust 环境 + fast_qr v0.14.0 参考库处生成 S6 端到端快照的参考全矩阵 hex，
-//       供 MoonBit lib/s6_snapshot_test.mbt 逐位对齐（roadmap「表与快照禁止手抄」铁律）。
+//       供 MoonBit lib/e2e_snapshot_test.mbt 逐位对齐（roadmap「表与快照禁止手抄」铁律）。
 // 用法：
 //   1) 克隆 fast_qr v0.14.0 到本地（scripts/setup-rust.sh 已配 Rust 工具链）。
 //   2) 将本文件拷入 fast_qr/examples/snapshot_gen_s6.rs，然后
@@ -11,7 +11,7 @@
 //   3) 输入 cases.txt 每行：内容<TAB>mode(0/1/2/NA)<TAB>ecl(0-3/NA)<TAB>version(1-40/NA)<TAB>mask(0-7/NA)
 //      mode/ecl/version/mask 为 NA 即走 fast_qr 自动（QRBuilder 全 None）。输出每行：
 //        CASE|<idx>|<content>|<mode>|<ecl>|<ver>|<mask>|<全矩阵hex>
-//   4) 输出 hex 即为 MoonBit 侧期望，人工转成 lib/s6_snapshot_test.mbt 常量（禁止手抄以外禁止）。
+//   4) 输出 hex 即为 MoonBit 侧期望，人工转成 lib/e2e_snapshot_test.mbt 常量（禁止手抄以外禁止）。
 //
 use fast_qr::qr::{QRBuilder, QRCodeError};
 use fast_qr::{Mode, ECL, Version, Mask};

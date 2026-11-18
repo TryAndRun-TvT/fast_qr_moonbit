@@ -140,9 +140,10 @@ pub fn QRCode::meta(self : QRCode) -> (Version?, ECL?, Mask?, Mode?) {
 /// - `SpecifiedVersion`：调用方指定的版本小于容纳该数据所需的最小版本。
 /// 两个变体均由 `QRCode::select_capacity`（`lib/qr_build.mbt`）在可达代码中真实构造，
 /// 不触发 `unused_constructor`（`--deny-warn` 已过）。
+#derive(Eq, Debug)
 pub(all) enum QRCodeError {
   /// 数据过大无法编码
   EncodedData
   /// 指定版本太小无法容纳数据
   SpecifiedVersion
-} derive(Eq, Debug)
+}

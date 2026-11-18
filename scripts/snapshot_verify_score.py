@@ -2,7 +2,7 @@
 """snapshot_verify_score.py —— 校验 T2-a/T2-b 打分明细黄金值未漂移。
 
 复用 snapshot_gen_score.rs 的参考侧实算结果（由 gen-goldens.sh --emit-score 产出），
-与仓库内 lib/internal/matrix/score_detail_wbtest.mbt 的期望数组做**数值序列**比对
+与仓库内 lib/internal/matrix/score_wbtest.mbt 的期望数组做**数值序列**比对
 （moon fmt 会重排换行，故不比文本）。
 
 用法:
@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-WB = os.path.join(ROOT, "lib", "internal", "matrix", "score_detail_wbtest.mbt")
+WB = os.path.join(ROOT, "lib", "internal", "matrix", "score_wbtest.mbt")
 
 
 def nums(text):

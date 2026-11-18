@@ -2,7 +2,7 @@
 """snapshot_verify_placement.py —— 校验 T2-c 放置逐格坐标黄金值未漂移。
 
 对参考侧实算导出的 359 个 (row,col) 顺序，与仓库内
-lib/internal/matrix/placement_coords_wbtest.mbt 段表展开的坐标序列比对。
+lib/internal/matrix/placement_wbtest.mbt 段表展开的坐标序列比对。
 
 用法:
   python3 scripts/snapshot_verify_placement.py --ref /path/to/fast_qr --verify
@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-WB = os.path.join(ROOT, "lib", "internal", "matrix", "placement_coords_wbtest.mbt")
+WB = os.path.join(ROOT, "lib", "internal", "matrix", "placement_wbtest.mbt")
 
 
 def main():

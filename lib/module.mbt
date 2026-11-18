@@ -9,6 +9,7 @@
 
 ///|
 /// 模块类型号（0..=7）。判别值按 `序号 << 1` 写入 bit1-3。
+#derive(Eq, Debug)
 pub(all) enum ModuleType {
   /// 编码数据区
   Data
@@ -26,7 +27,7 @@ pub(all) enum ModuleType {
   DarkModule
   /// 分隔区（separator）
   Empty
-} derive(Eq, Debug)
+}
 
 ///|
 /// 类型号 → 0..=7（供写入 bit1-3 前的位移）。
@@ -60,9 +61,10 @@ pub fn ModuleType::from_int(i : Int32) -> ModuleType {
 
 ///|
 /// QR 矩阵单像素：单字节承载明暗与类型。
+#derive(Eq, Debug)
 pub(all) struct Module {
   byte : Byte
-} derive(Eq, Debug)
+}
 
 ///|
 /// 读明暗值：1 = DARK（黑）、0 = LIGHT（白）。

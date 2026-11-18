@@ -9,6 +9,7 @@
 
 ///|
 /// SVG 模块形状（6 固定变体）。
+#derive(Eq, Debug)
 pub(all) enum Shape {
   /// 方块（参考 `M{x},{y}h1v1h-1`）
   Square
@@ -22,7 +23,7 @@ pub(all) enum Shape {
   Horizontal
   /// 菱形（参考 `M{x}.5,{y}l.5,.5l-.5,.5l-.5,-.5z`）
   Diamond
-} derive(Eq, Debug)
+}
 
 ///|
 /// 形状 → 名字符串（对齐参考 `From<Shape> for &str`）。
