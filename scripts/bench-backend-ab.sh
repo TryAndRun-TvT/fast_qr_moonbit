@@ -10,13 +10,12 @@
 #   `supported_targets = "+wasm-gc +wasm"`，故 `--target wasm-gc` / `--target wasm` 各编一轮即可。
 #   WASI 产物仅存在于 /tmp，不入库。
 #
-# 【两条口径】本脚本依次跑两个驱动，回答两个不同问题：
-#   1) `backend-ab.mjs`（CLI 面）：`cmd/bench` 导出面只有 `_start` + argv → 量「整程耗时」；
-#   2) `backend-ab-host.mjs`（宿主调用面，ISSUE #95 新增）：`cmd/host-probe` 导出
-#      `qr_generate(content, version)` → 量「一次实例化 + 反复带参调用」，这才是宿主真实形态。
+# 【口径】（2026-11-19 起）只保留**宿主调用面**：`cmd/host-probe` 导出
+#   `qr_generate(content, version)` → 量「一次实例化 + 反复带参调用」，这是宿主真实形态，
+#   也是 docs/02-证据/03-性能与体积.md §3.5 判定的选型依据。原 CLI 面（`backend-ab.mjs`，
+#   moonrun 宿主）已随「计时只经 Node 直调」的宿主纪律退役。
 #
-# 【产物】各编 4 个探针（`cmd/bench` / `cmd/main` / `cmd/qr-min` / `cmd/host-probe`）
-#   + 1 个 hello-only 地板探针（临时模块）。
+# 【产物】各编 4 个探针（`cmd/bench` / `cmd/main` / `cmd/qr-min` / `cmd/host-probe`）。
 #
 # 用法:
 #   bash scripts/bench-backend-ab.sh              # 全流程（构建 + 体积 + 性能）
@@ -50,31 +49,11 @@ build_target() {
 
 if [[ "${1:-}" != "--no-build" ]]; then
   mkdir -p "$ARTS"
-  echo "=== [1/3] 构建 wasm(WASI) 产物 ==="
+  echo "=== [1/2] 构建 wasm(WASI) 产物 ==="
   build_target wasm wasi
-  echo "=== [2/3] 构建 wasm-gc 产物 ==="
+  echo "=== [2/2] 构建 wasm-gc 产物 ==="
   build_target wasm-gc gc
-  echo "=== [3/3] hello-only 地板探针（临时模块，不入库）==="
-  HELLO="$ARTS/hello-probe"
-  mkdir -p "$HELLO/cmd/hello"
-  printf 'name = "tmp/backend_ab_hello"\n\nversion = "0.1.0"\n' > "$HELLO/moon.mod"
-  echo 'pkgtype(kind: "executable")' > "$HELLO/cmd/hello/moon.pkg"
-  printf '///|\nfn main {\n  println("hello")\n}\n' > "$HELLO/cmd/hello/main.mbt"
-  for t in wasm wasm-gc; do
-    ( cd "$HELLO" && rm -rf "_build/$t" && moon build cmd/hello --target "$t" --release >/dev/null )
-    dest="$ARTS/hello-$t.wasm"
-    [[ "$t" == "wasm" ]] && dest="$ARTS/hello-wasi.wasm"
-    [[ "$t" == "wasm-gc" ]] && dest="$ARTS/hello-gc.wasm"
-    cp "$HELLO/_build/$t/release/build/cmd/hello/hello.wasm" "$dest"
-  done
 fi
-
-MOONRUN="${MOONRUN:-$(command -v moonrun || echo "$HOME/.moon/bin/moonrun")}"
-MOON_WASM_OPT="${MOON_WASM_OPT:-$HOME/.moon/bin/moon-wasm-opt}"
-echo ""
-echo "=== CLI 面（cmd/bench，_start + argv）==="
-node "$SCRIPT_DIR/backend-ab.mjs" --dir "$ARTS" --reps "$R" \
-  --moonrun "$MOONRUN" --wasm-opt "$MOON_WASM_OPT"
 
 echo ""
 echo "=== 宿主调用面（cmd/host-probe，单实例反复带参调用）==="

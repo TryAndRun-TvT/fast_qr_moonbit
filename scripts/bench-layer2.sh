@@ -13,7 +13,7 @@
 #   1) 确保环境（scripts/setup-fast-qr-wasm-env.sh：rust wasm32 target + wasm-bindgen-cli + gcc）；
 #   2) 构建 fast_qr v0.14.0 qr_with nodejs 产物（scripts/build-fast-qr-wasm.sh，外部检出，不入库）；
 #   3) moon build cmd/bench --target wasm-gc --release；
-#   4) 调 scripts/gc-compare.mjs 跑三基准点「逐位对齐 + Node/moonrun 跨宿主护栏 + R 次取最小计时」。
+#   4) 调 scripts/gc-compare.mjs 跑三基准点「逐位对齐护栏 + R 次取最小计时」（Node 直调口径）。
 #
 # 用法:
 #   bash scripts/bench-layer2.sh                 # wasm-gc vs fast_qr，R=3
@@ -31,7 +31,6 @@ export R="${R:-3}"
 ROOT="${FAST_QR_WASM_DIR:-$HOME/.cache/fast_qr_wasm}"
 PKG="$ROOT/pkg"
 MOON_GC_BENCH_WASM="${MOON_GC_BENCH_WASM:-$PWD/_build/wasm-gc/release/build/cmd/bench/bench.wasm}"
-MOONRUN="${MOONRUN:-moonrun}"
 
 if [[ "${1:-}" != "--no-build" ]]; then
   echo "=== [1/3] fast_qr-wasm 环境 ==="
@@ -48,5 +47,4 @@ echo "=== 层②对比（R=$R，Node 进程内统一调用，wasm-gc vs fast_qr�
 node "$SCRIPT_DIR/gc-compare.mjs" \
   --fast "$PKG/fast_qr.js" \
   --moon-gc "$MOON_GC_BENCH_WASM" \
-  --moonrun "$MOONRUN" \
   --reps "$R"

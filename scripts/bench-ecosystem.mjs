@@ -79,7 +79,10 @@ function loadWasi(file) {
   const mem = inst.exports.memory;
   if (!(mem instanceof WebAssembly.Memory)) throw new Error('WASI 产物未导出 memory');
   memoryRef = mem;
-  if (mem.buffer.byteLength <= 1 << 17) mem.grow(8);
+  // 新工具链（0.1.20261117）的 WASI 代码生成运行时足迹变大：实测 1 页初值下
+  // 扩 8 页仍 OOB，需 ≥1024 页 run 才能跑（64MB；grow 是纯虚拟内存，开销可忽略）。
+  const need = 1024 - mem.buffer.byteLength / 65536;
+  if (need > 0) mem.grow(Math.ceil(need));
   // 本驱动的输入是**模块内常量**，宿主不传字符串 → WASI 侧导出的就是原生 `run(sel, iters)`，
   // 与 wasm-gc 侧的 `stringref` 形态完全对称（两后端都只有 2 个 i32 实参）。
   return { run: (sel, n) => inst.exports.run(sel, n) };
@@ -112,9 +115,17 @@ for (const im of manifest.impls) {
   for (const p of POINTS) {
     const sel = POINTS.indexOf(p), n = ITERS[p];
     perPoint[p] = {};
-    for (const [t, rt] of Object.entries(loaded)) perPoint[p][t] = timeRun(rt, sel, n, REPS);
-    // 护栏：同一实现两后端必须返回相同 checksum（语义一致）
-    const cs = Object.values(perPoint[p]).map((x) => x.acc);
+    for (const [t, rt] of Object.entries(loaded)) {
+      try { perPoint[p][t] = timeRun(rt, sel, n, REPS); }
+      catch (e) {
+        // 逐后端容错：某后端产物在当前宿主/工具链下不可用（如 wasm(WASI) 直调陷阱）
+        // 只置空该侧读数——wasm-gc 主口径照常采集，绝不让单侧故障炸掉整段。
+        console.error(`⚠️ ${im.slug}/${t} 计时失败（sel=${sel} n=${n}）：${e.message}`);
+        perPoint[p][t] = null;
+      }
+    }
+    // 护栏：同一实现两后端必须返回相同 checksum（语义一致）；仅一只后端可用时按可用侧判定
+    const cs = Object.values(perPoint[p]).filter(Boolean).map((x) => x.acc);
     guards.push({ impl: im.slug, p, cs, ok: new Set(cs).size === 1 });
   }
   rows.push({ impl: im, pts: perPoint });

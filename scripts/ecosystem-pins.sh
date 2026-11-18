@@ -11,5 +11,5 @@
 # slug|package|version|note
 naoto24kawa_moonqr|naoto24kawa/moonqr|0.2.1|
 bobzhang_qrc|bobzhang/qrc|0.1.3|无强制版本（自动选最小版本）
-allenli178_moonqrcode|allenli178/moon-qrcode|0.1.0|
+allenli178_moonqrcode|allenli178/moon-qrcode|0.2.0|
 PaiGack_moonbitqrcode|PaiGack/moonbitqrcode|0.1.0|无强制版本；mask 固定 0
