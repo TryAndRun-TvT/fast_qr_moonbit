@@ -4,11 +4,11 @@
 <text x="0" y="14" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2328">性能口径速览（图表共用）</text>
 <g transform="translate(0,40)">
 <text x="0.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">采样批次</text>
-<text x="96.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">s2026-10-26</text>
+<text x="96.0" y="14.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">s2026-11-19</text>
 <text x="0.0" y="32.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">工具链 / 宿主</text>
-<text x="96.0" y="32.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">moon 0.1.20261023 · node v24.22.1</text>
+<text x="96.0" y="32.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">moon 0.1.20261117 · node v24.22.2</text>
 <text x="0.0" y="50.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">统计口径</text>
-<text x="96.0" y="50.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">R=15 取中位（R=1 离散随表报出）</text>
+<text x="96.0" y="50.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">R=9 取中位（R=1 离散随表报出）</text>
 <text x="0.0" y="68.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">基准输入</text>
 <text x="96.0" y="68.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="400" fill="#1f2328" text-anchor="start">https://example.com/（20 B）· ECL H · 强制 V03/V10/V40 · mask 自动择优</text>
 <text x="0.0" y="86.0" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#59636e" text-anchor="start">铁律</text>

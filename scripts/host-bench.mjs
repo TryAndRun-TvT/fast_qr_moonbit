@@ -28,11 +28,10 @@
 //
 // 用法:
 //   node scripts/host-bench.mjs --moon-gc <host-probe.wasm> [--fast <fast_qr.js>] \
-//        [--bench <cmd/bench.wasm 或 'moonrun:...'>] [--reps 3] [--iters ...] [--points V03,V10,V40]
+//        [--bench <cmd/bench.wasm>] [--reps 3] [--iters ...] [--points V03,V10,V40]
 //   （bash 包装见 scripts/bench-host.sh）
 
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
@@ -177,12 +176,6 @@ function timeFast(fast, pt, n, reps) {
 function cliChecksum(pt) {
   if (!BENCH_WASM) return null;
   try {
-    if (BENCH_WASM.startsWith('moonrun:')) {
-      const file = BENCH_WASM.slice('moonrun:'.length);
-      const out = execFileSync(MOONRUN, [file, pt, '1'], { encoding: 'utf8' });
-      const m = /checksum=(\d+)/.exec(out);
-      return m ? Number(m[1]) : null;
-    }
     // 用 Node shim 跑 cmd/bench（需要 __moonbit_fs_unstable argv 协议）
     const { runWithArgv } = argvShim(BENCH_WASM);
     const out = runWithArgv([pt, '1']);

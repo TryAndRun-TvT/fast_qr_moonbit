@@ -131,15 +131,22 @@ PY
 
   while IFS='|' read -r slug pkg ver note; do
     [[ -z "${slug:-}" || "$slug" == \#* ]] && continue
-    # 首次 add 会用旧格式 `moon.mod.json`（当前工具链不再接受），故 add 后对缓存目录跑一次 moon fmt 迁移。
-    ( cd "$RMOD" && moon add "$pkg@$ver" >/dev/null 2>&1 || true )
+    # 新版 moon（0.1.20261117 实测）在**下载校验阶段**即拒绝旧格式 `moon.mod.json`
+    #（add 直接失败、缓存目录为空），故走「fetch 落 .repos → fmt 迁移 → 拷入 .mooncakes
+    # → 手写 import」四步（等价于旧版 moon add 的效果，且可离线重放）：
     cached="$RMOD/.mooncakes/$pkg"
-    if [[ -d "$cached" && -f "$cached/moon.mod.json" ]]; then
-      ( cd "$cached" && moon fmt >/dev/null 2>&1 || true )
+    if [[ ! -f "$cached/moon.mod" ]]; then
+      ( cd "$RMOD" && moon fetch "$pkg@$ver" >/dev/null 2>&1 || true )
+      repo="$RMOD/.repos/$pkg/$ver"
+      ( cd "$repo" && moon fmt >/dev/null 2>&1 || true )
+      rm -rf "$repo/_build" "$cached"
+      mkdir -p "$(dirname "$cached")"
+      cp -r "$repo" "$cached"
     fi
-    # 迁移后重试一次 `moon add`：首轮失败时 moon 不会把依赖写进 moon.mod，
-    # 而后续 `moon build` 依赖 moon.mod 里的 import 声明。
-    ( cd "$RMOD" && moon add "$pkg@$ver" >/dev/null 2>&1 || true )
+    # import 声明直接写进对比模块的 moon.mod（等价于 moon add 的写入口，幂等）：
+    if ! grep -q "\"$pkg@$ver\"" "$RMOD/moon.mod"; then
+      sed -i "s|^import {|import {\n  \"$pkg@$ver\",|" "$RMOD/moon.mod"
+    fi
     imports="$(pkg_imports "$cached")"
     gen_impl "$slug" "$imports" "$SCRIPT_DIR/bench-ecosystem-impl/$slug.mbt"
     echo "  >>> $slug（$pkg@$ver）驱动就绪"
