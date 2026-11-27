@@ -35,13 +35,9 @@ warnings = "+73"
 options(
   link: {
     "wasm-gc": {
-      "exports": [ "qr_generate", "qr_checksum" ],
       "use-js-builtin-string": true,
       "imported-string-constants": "_",
     },
-    "wasm": {
-      "exports": [ "qr_generate", "qr_checksum" ],
-      "export-memory-name": "memory",
-    },
+    "wasm": { "export-memory-name": "memory" },
   },
 )

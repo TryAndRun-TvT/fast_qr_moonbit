@@ -29,6 +29,7 @@
 /// 把内容编码为二维码 SVG；选项固定为黑模块 / 白底 / Square / margin=4 / ECL=H。
 ///
 /// 超出容量时返回空串 —— 下游既有 `if (!svg) throw` 分支可零改动复用。
+#export_name("qr_svg")
 pub fn qr_svg(content : String) -> String {
   match @lib.QRBuilder::from_string(content).ecl(H).build() {
     Ok(q) =>

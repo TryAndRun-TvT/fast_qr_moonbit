@@ -71,6 +71,7 @@ fn host_checksum(content : String, ver : @lib.Version) -> Int32 {
 
 ///|
 /// 宿主调用面 #1：`(content, version) -> checksum`。宿主在同一实例上反复带参调用。
+#export_name("qr_generate")
 pub fn qr_generate(content : String, ver_sel : Int32) -> Int32 {
   host_checksum(content, host_version(ver_sel))
 }
@@ -79,6 +80,7 @@ pub fn qr_generate(content : String, ver_sel : Int32) -> Int32 {
 /// 宿主调用面 #2：`(version) -> checksum`，内容由 wasm 侧常量给出（不传字符串）。
 /// 用途：把「宿主传字符串参数」的成本单独分账（`qr_generate` − `qr_checksum`）。
 /// 两者都会真实走完整 build 路径，不是绕过护栏。
+#export_name("qr_checksum")
 pub fn qr_checksum(ver_sel : Int32) -> Int32 {
   host_checksum(HOST_INPUT, host_version(ver_sel))
 }
