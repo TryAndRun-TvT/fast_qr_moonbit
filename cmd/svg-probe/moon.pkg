@@ -7,7 +7,6 @@ import {
 options(
   link: {
     "wasm-gc": {
-      "exports": [ "qr_svg" ],
       "use-js-builtin-string": true,
       "imported-string-constants": "_",
     },
@@ -18,6 +17,6 @@ options(
     //     前面 8 字节头 {i32 tag, i32 len(码元数)}，宿主自建该头再传数据指针；
     //   · 无 `_` 字符串常量导入、无 `wasm:js-string`（导入面为空）。
     // ⚠️ 该布局是**实测确定**的 ABI，非文档承诺；换工具链版本须复核（scripts/svg-probe-abi.mjs 是判据）。
-    "wasm": { "exports": [ "qr_svg" ], "export-memory-name": "memory" },
+    "wasm": { "export-memory-name": "memory" },
   },
 )

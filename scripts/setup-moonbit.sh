@@ -3,7 +3,7 @@
 #
 # 用法: bash scripts/setup-moonbit.sh
 #
-# 【版本可复现性（2026-10-14 更新至 moon 0.1.20261012）】
+# 【版本可复现性（2026-11-27 更新至 moon 0.1.20261126）】
 #   官方 CLI 服务**只提供 `latest` / `nightly` 两个通道**——按具体版本号下载会 404
 #   （实测 `binaries/0.1.20260920/...`、`0.1.20261012/...`、`0.10.14`、`v0.10.14` 均 404；
 #    仅 `latest` / `nightly` 返回 200）。因此**无法**用 `MOONBIT_INSTALL_VERSION` 钉死具体版本。
@@ -21,7 +21,7 @@ curl -fsSL https://cli.moonbitlang.cn/install/unix.sh | bash
 export PATH="$HOME/.moon/bin:$PATH"
 moon version
 
-MOON_EXPECTED_VERSION="${MOON_EXPECTED_VERSION:-0.1.20261012}"
+MOON_EXPECTED_VERSION="${MOON_EXPECTED_VERSION:-0.1.20261126}"
 actual="$(moon version | head -1 | awk '{print $2}')"
 
 if [[ "$actual" == "$MOON_EXPECTED_VERSION" ]]; then

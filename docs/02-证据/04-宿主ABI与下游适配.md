@@ -128,13 +128,13 @@ pub fn qr_svg(content : String) -> String {
 }
 ```
 
-形态与 `cmd/host-probe` 同构，只换 `exports`（[项目结构与构建](../01-规格/03-项目结构与构建.md) §1.3）：
+形态与 `cmd/host-probe` 同构，导出面经源码 `#export_name("qr_svg")` 声明
+（moonc 1.0 起 `link.exports` 弃用，[项目结构与构建](../01-规格/03-项目结构与构建.md) §1.3）：
 
 ```toml
 # cmd/svg-probe/moon.pkg
 pkgtype(kind: "foreign_library")
 options(link: { "wasm-gc": {
-  "exports": [ "qr_svg" ],
   "use-js-builtin-string": true,        # String ←→ stringref
   "imported-string-constants": "_",     # 字面量走 `_` 命名空间导入
 }})
@@ -297,11 +297,13 @@ node scripts/svg-probe-ab.mjs /tmp/svg-probe-oz.wasm ./package
 
 ```toml
 options(link: { "wasm-gc": {
-  "exports": [ "qr_svg" ],
   "use-js-builtin-string": true,        # String ↔ stringref（JS 字符串直传）
   "imported-string-constants": "_",     # 字面量走 `_` 命名空间导入（§2.2 的正确性契约）
 }})
 ```
+
+（`qr_svg` 的导出经源码 `#export_name` 属性声明——moonc 1.0 起 `link.exports` 弃用，
+见 [项目结构与构建](../01-规格/03-项目结构与构建.md) §1.5。）
 
 宿主侧唯一要做对的是**两处**（都在 `svg-probe-loader.mjs` 的 `loadWasmGc`）：
 
