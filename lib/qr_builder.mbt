@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// qr_builder.mbt —— 公共 QRBuilder 构造器
 /// 对应参考：fast_qr v0.14.0 `src/qr.rs:200` QRBuilder（`lib.rs:75-80` 导出面）。

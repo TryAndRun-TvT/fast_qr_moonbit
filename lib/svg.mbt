@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// svg.mbt —— SVG 输出（公共 `SvgBuilder`，S7 输出层 B11）
 /// 对应参考：fast_qr v0.14.0 `src/convert/{mod,svg}.rs`（B11 子集）。

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// score.mbt —— 掩码评分（4 条惩罚规则，S5 落地）
 /// 对应参考：fast_qr v0.14.0 `src/score.rs`（roadmap 批次 B10 后半）

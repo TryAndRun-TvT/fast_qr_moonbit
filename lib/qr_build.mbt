@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// qr_build.mbt —— QRCode 编排与构造（容量/版本选择 + 矩阵装配主路径）
 /// 对应参考：fast_qr v0.14.0 `src/qr.rs` / `src/placement.rs::create_matrix`（roadmap B8/B10）

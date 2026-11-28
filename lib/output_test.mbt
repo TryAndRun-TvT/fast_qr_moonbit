@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// output_test.mbt —— 输出层全串字节对齐（黑盒 _test.mbt）：SVG 字符串 + 终端字符画。
 /// SVG 部分——基准：fast_qr v0.14.0 `convert/svg.rs` 对受控矩阵与真实 QR 产出的 `to_str()` 参考**全串**（Rust 生成，禁止手抄）。

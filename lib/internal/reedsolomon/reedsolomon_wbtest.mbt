@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// reedsolomon_wbtest.mbt —— division / structure 白盒黄金测试
 /// 黄金来源：fast_qr v0.14.0 src/tests/structure.rs（V05-Q 用例）。

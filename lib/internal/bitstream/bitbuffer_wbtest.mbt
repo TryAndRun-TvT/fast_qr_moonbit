@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// bitbuffer_wbtest.mbt —— bitbuffer（CompactQR）白盒测试
 /// 黄金数据来源：/fast_qr/src/tests/compact.rs（fast_qr v0.14.0）转译。

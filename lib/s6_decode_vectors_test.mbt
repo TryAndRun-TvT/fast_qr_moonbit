@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// s6_decode_vectors_test.mbt —— T3-c 固化解码向量（黑盒）；**由脚本生成，禁止手改**。
 ///

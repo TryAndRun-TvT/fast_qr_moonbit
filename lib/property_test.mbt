@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// property_test.mbt —— 属性测试四则（S10 §6 T4-a / 缺口 G10 补强）
 ///

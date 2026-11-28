@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// mask.mbt —— 公共掩码枚举（0-7）
 /// 对应参考：fast_qr v0.14.0 `src/datamasking.rs` 的 Mask（roadmap 批次 B10）。

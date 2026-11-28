@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// shape.mbt —— SVG 模块形状枚举（S7 输出层，B11）
 /// 对应参考：fast_qr v0.14.0 `src/convert/mod.rs` `Shape`（WASM 目标 6 变体；本仓库纯库无 wasm-bindgen，

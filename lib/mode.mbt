@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// mode.mbt —— 公共编码模式枚举（Numeric / Alphanumeric / Byte）
 /// 对应参考：fast_qr v0.14.0 `src/encode.rs` 的 Mode（roadmap 批次 B7）。

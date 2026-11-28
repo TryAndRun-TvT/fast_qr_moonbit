@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// matrix 包内白盒测试：D3 原始字节矩阵位布局 helper 语义。
 /// 覆盖 pack 类型号/明暗打包、module_type_of / value_of / is_data_byte 解码、

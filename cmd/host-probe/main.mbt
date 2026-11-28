@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// cmd/host-probe —— S9p 宿主调用面探针（真实「JS 向 wasm 传参」形态）
 ///

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// fast_qr_moonbit CLI 入口 —— S7 输出演示（落地 M1「CLI 调用库输出真实码」欠账）
 /// 使用方式: moon run cmd/main

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// encode.mbt —— 数据编码（Numeric / Alphanumeric / Byte）
 /// 对应参考：fast_qr v0.14.0 `src/encode.rs`（roadmap 批次 B7）

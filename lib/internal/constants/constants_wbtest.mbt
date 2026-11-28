@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// constants_wbtest.mbt —— capacity/hardcode 白盒黄金测试
 /// 期望值来自 fast_qr v0.14.0 参考源码（Version::get 分段 / hardcode 表）。

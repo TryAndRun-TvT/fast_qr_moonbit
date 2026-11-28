@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// matrix.mbt 白盒测试：B9a 功能图案 + Format 覆写，坐标与 fast_qr v0.14.0 快照逐位对齐。
 /// 每个断言值均从固定 mask 快照（/tmp/fast_qr examples/snapshot_gen 产出的参考矩阵）解码得来，

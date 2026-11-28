@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// datamasking 包内白盒测试：8 掩码公式 + apply_mask 只翻 Data 类模块。
 /// 覆盖：各掩码在 (x,y) 数学式；apply_mask 对含功能图案的矩阵只翻转 Data 格子。

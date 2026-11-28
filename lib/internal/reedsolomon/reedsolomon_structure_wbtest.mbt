@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// lib/internal/reedsolomon/reedsolomon_structure_wbtest.mbt —— structure 交织黄金向量（S10 §6 T1-d）
 /// 输入（LCG 确定性）与期望交织结果均由 scripts/gen-goldens.sh --emit-rs

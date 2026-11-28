@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// cmd/svg-probe —— 面向「JS 宿主直接调用」的 SVG 输出入口（ISSUE #102 §15.8）。
 ///

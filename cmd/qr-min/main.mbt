@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// cmd/qr-min —— 纯库调用体积探针（S9i 口径，语义对齐 fast_qr 侧 `s9f_size_probe`）。
 ///

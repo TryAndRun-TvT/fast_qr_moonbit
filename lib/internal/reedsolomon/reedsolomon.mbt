@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// reedsolomon.mbt —— GF(256) 纠错与交织
 /// 对应参考：fast_qr v0.14.0 src/polynomials.rs（roadmap 批次 B4，实现记录 §4.3）

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// hardcode.mbt —— 常量表（分组 / 格式信息 / 生成多项式 / 暗比惩罚）
 /// 对应参考：fast_qr v0.14.0 src/hardcode.rs（roadmap 批次 B3/B10，实现记录 §4.2）

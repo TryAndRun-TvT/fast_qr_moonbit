@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// e2e_snapshot_test.mbt —— 全量端到端快照对齐（黑盒 _test.mbt）
 /// 基准：fast_qr v0.14.0 经 snapshot_gen_s6 例程一次生成的参考全矩阵 hex（禁止手抄）。
