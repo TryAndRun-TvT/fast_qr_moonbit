@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// fixed_snapshot_test.mbt —— 固定参数首码快照逐位对齐（黑盒 _test.mbt）
 /// 基准：fast_qr v0.14.0 `snapshot_gen` 例程固定 mode(Byte)/ecl/version/mask 生成的完整矩阵。

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// 逐字节比对余数，失败信息含组号与下标（铁律 4）。
 /// 注意：MoonBit 的 fail 需在 test 体内直接调用，故本 test 展开为逐组内联断言。

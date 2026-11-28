@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// cmd/bench —— S9 性能三基准点基准命令（V03H / V10H / V40H）
 ///

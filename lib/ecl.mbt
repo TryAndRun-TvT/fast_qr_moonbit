@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// ecl.mbt —— 纠错级别（ECL：L / M / Q / H）
 /// 对应参考：fast_qr v0.14.0 `src/ecl.rs`（roadmap 批次 B1）

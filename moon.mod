@@ -9,7 +9,7 @@ readme = "README.md"
 
 repository = "https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit"
 
-license = "Apache-2.0"
+license = "MIT"
 
 keywords = [ "qr", "qrcode", "fast-qr" ]
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// qr.mbt —— QRCode 结果容器与错误
 /// 对应参考：fast_qr v0.14.0 `src/qr.rs`（roadmap 批次 B8）。

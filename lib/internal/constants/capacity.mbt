@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// capacity.mbt —— 版本容量与矩阵元数据表（internal 叶节点）
 /// 对应参考：fast_qr v0.14.0 src/version.rs（roadmap 批次 B2，实现记录 §4.1）

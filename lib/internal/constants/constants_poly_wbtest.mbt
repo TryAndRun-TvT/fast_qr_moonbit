@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// constants_poly_wbtest.mbt —— T1-a 生成多项式抽查 + 独立推导（S10 §6 T1-a / 缺口 G1）
 ///

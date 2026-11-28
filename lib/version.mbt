@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// version.mbt —— 公共版本枚举（V01-V40）
 /// 对应参考：fast_qr v0.14.0 `src/version.rs`（roadmap 批次 B2）。

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// 白盒测试（_wbtest.mbt，包内运行，可访问私有成员）
 /// 覆盖 S1 数据结构层：Module 位打包、公共枚举序号映射、QRCode 容器。

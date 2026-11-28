@@ -8,7 +8,7 @@
 [![star](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/badge/star)](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit)
 [![fork](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/badge/fork)](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit)
 [![latest release](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/badge/release)](https://cnb.cool/tryandrun/moonbit_dev/fast_qr_moonbit/-/releases)
-[![license](https://cnb.cool/svg/badge/license?message=Apache-2.0&color=green)](./LICENSE)
+[![license](https://cnb.cool/svg/badge/license?message=MIT&color=green)](./LICENSE)
 
 **项目状态**：功能对齐收口（M0–M3 里程碑 ✅），`moon test` 全绿（含快照与 README 文档测试），
 **两个后端（`wasm-gc` 主推 / `wasm`(WASI) 备选）回归均通过**。**文档按域组织**
@@ -23,7 +23,7 @@
 |---|---|
 | **语言** | [MoonBit](https://www.moonbitlang.cn/)（`wasm-gc` 主推 · `wasm`(WASI) 备选） |
 | **标准** | ISO/IEC 18004 二维码（版本 V01–V40，ECL L/M/Q/H，8 掩码评分择优） |
-| **许可** | [Apache-2.0](LICENSE) |
+| **许可** | [MIT](LICENSE)（与上游 fast_qr 一致） |
 | **参考** | Rust [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr) 移植 |
 | **性能/体积** | 单次 build 慢 fast_qr ≈1.0–2.2×（**逐位零差异**）· 库体积约 **0.65×** · 生态内 V10/V40 最快　→ [性能与体积](#性能与体积) |
 | **测试** | 三载体分层（黑盒/白盒/文档测试）· 变异检测 + 第三方解码回读全绿　→ [测试](#测试) |
@@ -293,7 +293,7 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 ├── .githooks/ .cnb.yml         # 可选 Git 钩子 / 云原生构建配置
 ├── AGENTS.md                   # AI 协作代理指南（贡献前必读）
 ├── README.mbt.md -> README.md  # 文档测试入口（符号链接；正文在 README.md）
-└── LICENSE                     # Apache-2.0
+└── LICENSE                     # MIT（含上游 fast_qr 版权保留）
 ```
 
 > **布局纪律**：模块根只放元数据；库代码一律 `lib/`，实现细节 `lib/internal/`（**不要建 `src/`**）；
@@ -317,24 +317,8 @@ bash scripts/gates.sh                 # 全量；支持 STAGES="check test" / SK
 
 ## License
 
-本项目以 [Apache-2.0](LICENSE) 许可发布。
+本项目以 [MIT](LICENSE) 许可发布（与上游 fast_qr 一致）。
 
-**第三方致谢**：本库是 [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr)（MIT 许可）的
-MoonBit 移植，其容量/格式/多项式等常量表与算法语义源自该项目。依 MIT 许可要求保留其版权与许可声明：
-
-> MIT License — Copyright (c) 2023 Erwan VIVIEN
->
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software
-> and associated documentation files (the "Software"), to deal in the Software without restriction,
-> including without limitation the rights to use, copy, modify, merge, publish, distribute,
-> sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
-> furnished to do so, subject to the following conditions:
->
-> The above copyright notice and this permission notice shall be included in all copies or
-> substantial portions of the Software.
->
-> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
-> BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-> DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+**上游版权保留**：本库是 [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr)（MIT 许可）的
+MoonBit 移植，其容量/格式/多项式等常量表与算法语义源自该项目。依 MIT 许可要求，
+上游 `Copyright (c) 2023 Erwan VIVIEN` 的版权与许可声明已在 [LICENSE](LICENSE) 中保留。

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// bitbuffer.mbt —— 位流缓冲（CompactQR 的 MoonBit 对应）
 /// 对应参考：fast_qr v0.14.0 `src/compact.rs`（roadmap 批次 B6）

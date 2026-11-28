@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// s10c_independent_truth_test.mbt —— T0-c 独立数字真值（S10 §6 T0-c / 缺口 G13）
 ///

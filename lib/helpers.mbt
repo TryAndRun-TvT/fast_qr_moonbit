@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// helpers.mbt —— 终端输出工具（Unicode 半块字符画）
 /// 对应参考：fast_qr v0.14.0 `src/helpers.rs`（roadmap 批次 B11 / S7 输出层）。

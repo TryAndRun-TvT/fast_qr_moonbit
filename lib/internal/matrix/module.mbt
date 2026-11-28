@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// module.mbt —— 原始字节矩阵的位布局约定与 Int 级 helper（决策 D3 收敛）
 /// 对应参考：fast_qr v0.14.0 `src/module.rs`（roadmap 批次 B5；架构决策 D1/D3）

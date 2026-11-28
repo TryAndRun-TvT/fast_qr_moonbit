@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// placement.mbt —— 数据放置 + 总装编排（B9b，对照 fast_qr v0.14.0 `src/placement.rs`）
 /// 对应参考：/fast_qr/src/placement.rs:36 `place_on_matrix_data` + :85 `place_on_matrix` 固定 mask 分支

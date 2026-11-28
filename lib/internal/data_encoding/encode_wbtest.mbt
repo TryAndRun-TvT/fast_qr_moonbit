@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// encode_wbtest.mbt —— data_encoding 三模式编码 + best_encoding 白盒黄金测试
 /// 期望值来自 fast_qr v0.14.0 `src/tests/encode.rs` 转译（黄金字节按参考语义逐位核算，

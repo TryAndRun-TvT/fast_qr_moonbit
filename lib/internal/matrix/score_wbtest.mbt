@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// score_wbtest.mbt —— 评分 4 规则白盒护栏 + create_auto_qr 择优护栏
 /// 语义核对（framework 掩码与评分不变量）：

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// datamasking.mbt —— 8 种掩码图案（S4 B9b 前半，随 S4 落；评分择优留 S5）
 /// 对应参考：fast_qr v0.14.0 `src/datamasking.rs`（roadmap 批次 B10 前半）

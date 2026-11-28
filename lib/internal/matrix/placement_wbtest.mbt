@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// placement 包内白盒测试：之字形放置位序 / 跳过功能模块 / 总装产物自洽。
 /// 语义护栏：放置位按大端序、只写 Data 类、跳第 6 列与功能图案；

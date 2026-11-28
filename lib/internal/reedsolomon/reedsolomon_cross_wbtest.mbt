@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// reedsolomon_cross_wbtest.mbt —— T1-e division ↔ structure 交叉独立证据（S10 §6 T1-e）
 ///

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// matrix.mbt —— 空矩阵与功能图案绘制（B9a 落地，对照 fast_qr v0.14.0 `src/default.rs`）
 /// 对应参考：/fast_qr/src/default.rs（roadmap 批次 B9 前半）

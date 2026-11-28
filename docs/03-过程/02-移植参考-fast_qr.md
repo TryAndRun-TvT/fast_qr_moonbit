@@ -7,7 +7,7 @@
 本库是 Rust 库 [fast_qr v0.14.0](https://github.com/erwanvivien/fast_qr)（钉版 commit `53e8c99`）的移植。
 参考库源码**不在本仓库**（分析环境检出于 `/fast_qr` 或 `$HOME/.cache/fast_qr`）。
 
-**上游协议**：fast_qr 以 **MIT** 许可发布；本库以 Apache-2.0 发布——合规判定与致谢落点见 §2。
+**上游协议**：fast_qr 以 **MIT** 许可发布；本库亦以 **MIT** 发布（2026-11-28 由 Apache-2.0 重授权，与上游对齐）——合规判定与致谢落点见 §2。
 
 **移植映射**（本库 ↔ 参考）：
 
@@ -45,19 +45,17 @@
 
 ## 2. 协议合规与第三方致谢
 
-**协议对比**（2026-11-18 核实）：
+**协议对比**（2026-11-28 核实）：
 
 | 项 | 本项目 | 上游 fast_qr v0.14.0（钉版 `53e8c99`） |
 |----|--------|----------------------------------------|
-| 协议 | Apache-2.0（`LICENSE`、`moon.mod`、README 徽章三处一致） | **MIT**（2023-03-24 commit `478b6e0` 由 AGPL 重授权为 MIT；crates.io 与 Cargo.toml 均标 `MIT`） |
-| 版权 | — | `Copyright (c) 2023 Erwan VIVIEN` |
+| 协议 | **MIT**（`LICENSE`、`moon.mod`、README 徽章三处一致；2026-11-28 由 Apache-2.0 重授权，与上游对齐） | **MIT**（2023-03-24 commit `478b6e0` 由 AGPL 重授权为 MIT；crates.io 与 Cargo.toml 均标 `MIT`） |
+| 版权 | `Copyright (c) 2026 TryAndRun-TvT` | `Copyright (c) 2023 Erwan VIVIEN` |
 
 **合规判定**：本库属 fast_qr 的实质衍生作品（映射覆盖上游全部源文件，§1；大表由脚本从上游源码提取、测试用例转译）。
-MIT → Apache-2.0 是**允许的单向兼容**（MIT 代码可并入 Apache-2.0 项目再授权），方向合法；
-但 MIT 条款要求在所有副本或实质部分中**保留上游版权与许可通告**，Apache-2.0 §4(c)(d) 同样要求保留
-attribution——故全仓库必须存在一处该通告。
+两侧同为 MIT，许可条款完全一致；MIT 条款要求在所有副本或实质部分中**保留上游版权与许可通告**——
+仓库根 `LICENSE` 同时载明本项目与上游两条版权行，许可正文仅一份，通告随分发必达。
 
-**致谢落点（现行口径）**：上游 MIT 版权与许可声明的**完整引用保留在仓库根 `README.md` 的 License 节**。
-理由：发布归档（`.moonignore`）明确分发 `README.md` + `LICENSE`，通告随包分发必达；
-符合 Apache-2.0 项目「NOTICE/README 承载第三方声明」的社区惯例，且不新增文件与门禁负担。
-本文与 `README.md` 之间**不得出现两份 MIT 通告全文**——本文只承载判定与落点口径，全文以 README 为准。
+**致谢落点（现行口径）**：上游版权行保留在仓库根 `LICENSE`；README License 节保留指向 LICENSE 的致谢说明。
+发布归档（`.moonignore`）明确分发 `README.md` + `LICENSE`，通告随包分发必达。
+MIT 通告正文全仓库**只保留在 `LICENSE` 一处**——本文只承载判定与落点口径，不以全文引用。
